@@ -52,8 +52,19 @@
 
 
   @keyframes vGradShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
-  main.landing { max-width:1020px; position:relative; }
+  main.landing { max-width:1080px; position:relative; }
   .hero-wrap { position:relative; padding-top:8px; }
+  .wave-bg { position:absolute; inset:-32px -40px 90px; z-index:0; pointer-events:none;
+      -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.95) 55%,transparent);
+      mask-image:linear-gradient(to bottom,rgba(0,0,0,.95) 55%,transparent); }
+  .wave-bg canvas { width:100%; height:100%; display:block; }
+  .hero-grid, .stat-band, .hero-glow { position:relative; z-index:1; }
+  .hero-grid { display:grid; grid-template-columns:1.12fr .88fr; gap:36px; align-items:center; }
+  .globe-wrap { position:relative; aspect-ratio:1/1; max-width:430px; width:100%;
+      justify-self:center; align-self:center; }
+  .globe-wrap canvas { width:100%; height:100%; display:block; }
+  @media (max-width:900px) { .hero-grid { grid-template-columns:1fr; }
+      .globe-wrap { max-width:300px; margin:8px auto 0; } }
   .hero-glow { position:absolute; top:-120px; left:50%; transform:translateX(-50%);
       width:720px; height:420px; border-radius:50%; pointer-events:none;
       background:radial-gradient(closest-side,rgba(52,199,201,0.14),rgba(30,143,230,0.06),transparent); }
@@ -128,11 +139,17 @@
   </div></header>
 <main class="landing">
   <div class="hero-wrap">
+    <div class="wave-bg" aria-hidden="true"><canvas id="waveField"></canvas></div>
     <div class="hero-glow"></div>
-    <p class="eyebrow">For estate agents</p>
-    <h1>Every missed call is a valuation you just gave to the <span class="grad-text">agent down the road.</span></h1>
-    <p class="lede">An AI receptionist for estate agents that answers every call and portal enquiry in seconds, qualifies the vendor from the buyer, and books the viewing or valuation straight into your diary.</p>
-    <div class="cta-row"><a class="cta-primary" href="/contact">Get my free audit video</a><a class="cta-secondary" href="/calculator">Try the lead-response calculator</a></div>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">For estate agents</p>
+        <h1>Every missed call is a valuation you just gave to the <span class="grad-text">agent down the road.</span></h1>
+        <p class="lede">An AI receptionist for estate agents that answers every call and portal enquiry in seconds, qualifies the vendor from the buyer, and books the viewing or valuation straight into your diary.</p>
+        <div class="cta-row"><a class="cta-primary" href="/contact">Get my free audit video</a><a class="cta-secondary" href="/calculator">Try the lead-response calculator</a></div>
+      </div>
+      <div class="globe-wrap" aria-hidden="true"><canvas id="ukGlobe"></canvas></div>
+    </div>
     <div class="stat-band"><div class="stat-card"><div class="stat-num">60<span style="font-size:18px"> seconds</span></div><div class="stat-label">Every call, form and message answered before they ring the next number.</div></div><div class="stat-card"><div class="stat-num">2–3<span style="font-size:18px"> weeks</span></div><div class="stat-label">From kickoff to live, with two to three hours of your time in total.</div></div><div class="stat-card"><div class="stat-num">£0<span style="font-size:18px"> upfront risk</span></div><div class="stat-label">You don't pay until it catches its first missed enquiry.</div></div></div>
   </div>
 <h2>The highest-value call in your business is the one you're missing</h2>
@@ -211,6 +228,97 @@
       <p style="margin: 0px; font-family: Geist, ui-sans-serif, sans-serif; font-size: 12px; color: rgb(147, 163, 192);"><a href="mailto:info@voltaradigital.com" style="color: rgb(52, 199, 201); text-decoration: none;">info@voltaradigital.com</a> · United Kingdom · Working with SMEs everywhere</p>
     </div>
   </div></footer>
+<script>
+// Hero background: flowing wave lines in the brand palette, drawn on a plain
+// 2D canvas. Ported from a 21st.dev component (WaveField). The lines drift on
+// their own and bend away from the pointer. Reduced-motion users get a single
+// static frame; if anything fails the hero is complete without it.
+(() => {
+  try {
+    const wrap = document.querySelector(".hero-wrap");
+    const canvas = document.getElementById("waveField");
+    if (!wrap || !canvas) return;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
+    const host = canvas.parentElement;
+    let w = 0, h = 0;
+    const fit = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = host.clientWidth; h = host.clientHeight;
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    fit();
+    new ResizeObserver(fit).observe(host);
+    const pointer = { x: -2000, y: -2000, tx: -2000, ty: -2000 };
+    wrap.addEventListener("pointermove", (e) => {
+      const r = host.getBoundingClientRect();
+      pointer.tx = e.clientX - r.left; pointer.ty = e.clientY - r.top;
+    });
+    wrap.addEventListener("pointerleave", () => { pointer.tx = -2000; pointer.ty = -2000; });
+    let time = 0;
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      pointer.x += (pointer.tx - pointer.x) * 0.1;
+      pointer.y += (pointer.ty - pointer.y) * 0.1;
+      const lines = 24, stepY = h / (lines + 1), points = 90, stepX = w / points;
+      for (let i = 0; i < lines; i++) {
+        const yBase = stepY * (i + 1);
+        ctx.beginPath();
+        for (let p = 0; p <= points; p++) {
+          const x = p * stepX;
+          const dist = Math.hypot(x - pointer.x, yBase - pointer.y);
+          const influence = dist < 240 ? (1 - dist / 240) * 30 : 0;
+          const wave = Math.sin(p * 0.1 + time + i * 0.2) * 14
+                     + Math.cos(p * 0.05 - time * 0.8) * 9;
+          const y = yBase + wave - influence;
+          if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        const a = 0.05 + (i / lines) * 0.16;
+        ctx.strokeStyle = i % 5 === 4
+          ? "rgba(138,224,75," + (a * 0.55).toFixed(3) + ")"
+          : "rgba(52,199,201," + a.toFixed(3) + ")";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      time = 2.4; draw();
+    } else {
+      const loop = () => { time += 0.013; draw(); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
+  } catch (e) { /* decorative only */ }
+})();
+</script>
+<script type="module">
+// The rotating globe: cobe (6KB, canvas WebGL), the same library behind the
+// component-gallery globes. Markers are the UK cities the copy talks about.
+// Skipped entirely for users who prefer reduced motion.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  try {
+    const { default: createGlobe } = await import("https://cdn.jsdelivr.net/npm/cobe@0.6.4/+esm");
+    const canvas = document.getElementById("ukGlobe");
+    if (canvas) {
+      const size = Math.max(canvas.offsetWidth, 260) * 2;
+      canvas.width = size; canvas.height = size;
+      let phi = 4.6;
+      createGlobe(canvas, {
+        devicePixelRatio: 2, width: size, height: size,
+        phi: 0, theta: 0.28, dark: 1, diffuse: 1.2,
+        mapSamples: 16000, mapBrightness: 4.4,
+        baseColor: [0.09, 0.15, 0.23],
+        markerColor: [0.32, 0.9, 0.62],
+        glowColor: [0.05, 0.2, 0.3],
+        markers: [[51.5,-0.12],[52.48,-1.9],[53.48,-2.24],[51.45,-2.59],
+                  [55.95,-3.19],[52.63,1.3],[50.72,-3.53],[54.97,-1.61]]
+          .map(l => ({ location: l, size: 0.05 })),
+        onRender: s => { s.phi = phi; phi += 0.0028; },
+      });
+    }
+  } catch (e) { /* the page is complete without it */ }
+}
+</script>
 <script src="/voltara.js" defer></script>
 </body>
 </html>
