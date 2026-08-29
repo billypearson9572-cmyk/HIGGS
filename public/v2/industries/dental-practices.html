@@ -51,21 +51,59 @@
   @media (max-width:640px) { main { padding:48px 20px 72px; } }
 
 
-  main.landing { max-width:820px; }
-  .cta-row { display:flex; flex-wrap:wrap; gap:14px; margin:36px 0 8px; }
-  .cta-primary { display:inline-block; padding:14px 26px; border-radius:999px;
+  @keyframes vGradShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  main.landing { max-width:1020px; position:relative; }
+  .hero-wrap { position:relative; padding-top:8px; }
+  .hero-glow { position:absolute; top:-120px; left:50%; transform:translateX(-50%);
+      width:720px; height:420px; border-radius:50%; pointer-events:none;
+      background:radial-gradient(closest-side,rgba(52,199,201,0.14),rgba(30,143,230,0.06),transparent); }
+  .grad-text { background-image:linear-gradient(120deg,#8ae04b 0%,#34c7c9 50%,#1e8fe6 100%);
+      background-size:200% 100%; animation:vGradShift 5s ease-in-out infinite;
+      -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat-band { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:40px 0 8px; }
+  .stat-card { background:#0e1626; border:1px solid #1e2a44; border-radius:16px;
+      padding:22px 24px; position:relative; overflow:hidden; }
+  .stat-card::after { content:""; position:absolute; inset:auto 0 0 0; height:2px;
+      background:linear-gradient(90deg,transparent,#34c7c9,#8ae04b,transparent); opacity:.55; }
+  .stat-num { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px;
+      letter-spacing:-0.02em; color:#e9eef7; }
+  .stat-label { margin-top:6px; font-size:13px; color:#93a3c0; line-height:1.5; }
+  .card-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:20px 0 8px; }
+  .feat { background:#0e1626; border:1px solid #1e2a44; border-radius:16px; padding:20px 22px;
+      transition:border-color .3s, transform .3s; }
+  .feat:hover { border-color:rgba(52,199,201,0.45); transform:translateY(-3px); }
+  .feat .tick { display:inline-flex; width:26px; height:26px; border-radius:8px; margin-bottom:12px;
+      align-items:center; justify-content:center; font-size:14px; color:#04121f; font-weight:700;
+      background:linear-gradient(120deg,#8ae04b,#34c7c9); }
+  .feat p { margin:0; color:#c3cee0; font-size:15px; line-height:1.65; }
+  .panel { position:relative; background:#0e1626; border:1px solid #1e2a44; border-radius:20px;
+      padding:30px 32px; margin:26px 0 8px; overflow:hidden; }
+  .panel::before { content:""; position:absolute; top:0; left:10%; right:10%; height:1px;
+      background:linear-gradient(90deg,transparent,#34c7c9,#8ae04b,transparent); }
+  .panel h2 { margin-top:0; }
+  .cta-row { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:40px 0 8px; }
+  .cta-primary { display:inline-block; padding:14px 28px; border-radius:999px;
+      font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; text-decoration:none;
+      color:#04121f; background:linear-gradient(120deg,#8ae04b 0%,#34c7c9 50%,#1e8fe6 100%);
+      background-size:180% 100%; animation:vGradShift 4s ease-in-out infinite;
+      box-shadow:0 10px 34px -12px rgba(52,199,201,0.65); transition:transform .2s, box-shadow .2s; }
+  .cta-primary:hover { transform:translateY(-2px); box-shadow:0 16px 44px -12px rgba(52,199,201,0.8); }
+  .cta-secondary { display:inline-block; padding:13px 26px; border-radius:999px;
       font-family:'Geist',sans-serif; font-weight:600; font-size:15px; text-decoration:none;
-      color:#06121a; background:linear-gradient(90deg,#5fb63f,#34c7c9); }
-  .cta-secondary { display:inline-block; padding:14px 26px; border-radius:999px;
-      font-family:'Geist',sans-serif; font-weight:600; font-size:15px; text-decoration:none;
-      color:#e9eef7; border:1px solid #2a3a5c; }
-  .faq { margin-top:56px; padding-top:8px; }
+      color:#e9eef7; border:1px solid #2a3a5c; transition:border-color .2s; }
+  .cta-secondary:hover { border-color:rgba(52,199,201,0.55); }
+  .faq { margin-top:56px; }
   .faq h2 { margin-bottom:20px; }
   .faq details { border:1px solid rgba(30,42,68,0.8); border-radius:12px;
-      padding:16px 18px; margin:0 0 10px; background:rgba(13,19,33,0.6); }
+      padding:16px 18px; margin:0 0 10px; background:rgba(13,19,33,0.6);
+      transition:border-color .3s; }
+  .faq details:hover { border-color:rgba(52,199,201,0.35); }
   .faq summary { cursor:pointer; font-family:'Space Grotesk',sans-serif; font-weight:600;
       font-size:16px; color:#e9eef7; }
   .faq p { margin:12px 0 2px; }
+  .lede { border-bottom:0; padding-bottom:0; margin-bottom:8px; font-size:17px; }
+  @media (max-width:820px) { .stat-band { grid-template-columns:1fr; }
+      .card-grid { grid-template-columns:1fr; } }
 
 </style>
 </head>
@@ -89,21 +127,26 @@
     <a href="/contact" class="scp1" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(120deg, rgb(138, 224, 75) 0%, rgb(52, 199, 201) 50%, rgb(30, 143, 230) 100%); color: rgb(4, 18, 31); font-family: &quot;Space Grotesk&quot;, sans-serif; font-weight: 600; font-size: 14px; padding: 9px 20px; border-radius: 999px; text-decoration: none; white-space: nowrap; flex: 0 0 auto; box-shadow: rgba(52, 199, 201, 0.65) 0px 10px 34px -12px; transition: transform 0.2s;">Free audit</a>
   </div></header>
 <main class="landing">
-  <p class="eyebrow">For dental practices</p>
-  <h1>A missed call at lunchtime is a patient who booked somewhere else.</h1>
-  <p class="lede">An AI receptionist for dental practices that answers every call, books appointments straight into your diary, and chases reminders and recalls — so your reception team can focus on the patients in the chair.</p>
+  <div class="hero-wrap">
+    <div class="hero-glow"></div>
+    <p class="eyebrow">For dental practices</p>
+    <h1>A missed call at lunchtime is a patient <span class="grad-text">who booked somewhere else.</span></h1>
+    <p class="lede">An AI receptionist for dental practices that answers every call, books appointments straight into your diary, and chases reminders and recalls — so your reception team can focus on the patients in the chair.</p>
+    <div class="cta-row"><a class="cta-primary" href="/contact">Get my free audit video</a><a class="cta-secondary" href="/calculator">Try the lead-response calculator</a></div>
+    <div class="stat-band"><div class="stat-card"><div class="stat-num">60<span style="font-size:18px"> seconds</span></div><div class="stat-label">Every call, form and message answered before they ring the next number.</div></div><div class="stat-card"><div class="stat-num">2–3<span style="font-size:18px"> weeks</span></div><div class="stat-label">From kickoff to live, with two to three hours of your time in total.</div></div><div class="stat-card"><div class="stat-num">£0<span style="font-size:18px"> upfront risk</span></div><div class="stat-label">You don't pay until it catches its first missed enquiry.</div></div></div>
+  </div>
 <h2>Your phone is busiest exactly when your reception isn't</h2>
 <p>In a dental practice, the phone rings at the worst possible moments — while reception is checking in a patient, during lunch, or in the middle of a busy afternoon list. Every unanswered ring is a new patient booking with the practice down the road, or an existing patient who couldn't reschedule and simply didn't come back.</p>
 <p>An AI receptionist for dental practices answers every call on the first ring, 24/7, and handles the admin your team doesn't have time for — booking, rescheduling, reminders and recalls — so your diary stays full and your front desk stays calm.</p>
 <h2>What it does for your practice</h2>
-<ul>
-<li>Answers every call, web form, WhatsApp and social enquiry instantly — 24/7.</li>
-<li>Answers the questions you get daily: "are you taking NHS patients?", "how much is a check-up?", "do you have any appointments this week?"</li>
-<li>Books appointments straight into your diary in real time.</li>
-<li>Sends confirmations, reminders and follow-ups automatically.</li>
-<li>Runs recall and hygiene reminders that bring patients back on schedule.</li>
-<li>Reschedules cancellations and fills gaps — reducing no-shows and empty chairs.</li>
-</ul>
+<div class="card-grid">
+<div class="feat"><span class="tick">✓</span><p>Answers every call, web form, WhatsApp and social enquiry instantly — 24/7.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Answers the questions you get daily: "are you taking NHS patients?", "how much is a check-up?", "do you have any appointments this week?"</p></div>
+<div class="feat"><span class="tick">✓</span><p>Books appointments straight into your diary in real time.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Sends confirmations, reminders and follow-ups automatically.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Runs recall and hygiene reminders that bring patients back on schedule.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Reschedules cancellations and fills gaps — reducing no-shows and empty chairs.</p></div>
+</div>
 <h2>Built for the way a practice runs</h2>
 <p>Your AI receptionist knows your services, your prices, your opening hours and your NHS/private status. It can triage an emergency from a routine enquiry, route a nervous patient to the right reassurance, and hand straight to your team whenever a human touch matters.</p>
 <p>It plugs into your existing practice management software, so appointments land in your diary without re-keying, and everything is logged for the record.</p>
@@ -111,8 +154,10 @@
 <p>Most missed appointments aren't bad patients — they're forgotten ones. Automated reminders and easy rescheduling meaningfully reduce no-shows and DNAs, and every gap gets filled from your waiting list. For a practice running on tight margins, that's revenue you were already losing.</p>
 <h2>Compliant and confidential</h2>
 <p>The system is configured around GDC advertising guidance and UK data protection. It makes no clinical claims, triages rather than diagnoses, and treats patient data with proper care. Anything clinical goes straight to a human.</p>
+<div class="panel">
 <h2>How much does it cost?</h2>
 <p>One fixed price per project, agreed before we start, and live in two to three weeks. You don't pay until it catches its first missed enquiry. Running costs are typically £30–£80 a month on your own accounts. Voltara is taking on three founding clients at half the standard rate.</p>
+</div>
 <h2>See it before you commit</h2>
 <p>Send us your website and we'll send back a short video: what happens when someone calls your practice today, what an AI receptionist would do differently, and where we'd start. No call needed.</p>
 <div class="cta-row"><a class="cta-primary" href="/contact">Get my free audit video</a><a class="cta-secondary" href="/calculator">Try the lead-response calculator</a></div>

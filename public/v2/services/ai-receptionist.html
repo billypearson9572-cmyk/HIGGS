@@ -51,21 +51,59 @@
   @media (max-width:640px) { main { padding:48px 20px 72px; } }
 
 
-  main.landing { max-width:820px; }
-  .cta-row { display:flex; flex-wrap:wrap; gap:14px; margin:36px 0 8px; }
-  .cta-primary { display:inline-block; padding:14px 26px; border-radius:999px;
+  @keyframes vGradShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  main.landing { max-width:1020px; position:relative; }
+  .hero-wrap { position:relative; padding-top:8px; }
+  .hero-glow { position:absolute; top:-120px; left:50%; transform:translateX(-50%);
+      width:720px; height:420px; border-radius:50%; pointer-events:none;
+      background:radial-gradient(closest-side,rgba(52,199,201,0.14),rgba(30,143,230,0.06),transparent); }
+  .grad-text { background-image:linear-gradient(120deg,#8ae04b 0%,#34c7c9 50%,#1e8fe6 100%);
+      background-size:200% 100%; animation:vGradShift 5s ease-in-out infinite;
+      -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat-band { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:40px 0 8px; }
+  .stat-card { background:#0e1626; border:1px solid #1e2a44; border-radius:16px;
+      padding:22px 24px; position:relative; overflow:hidden; }
+  .stat-card::after { content:""; position:absolute; inset:auto 0 0 0; height:2px;
+      background:linear-gradient(90deg,transparent,#34c7c9,#8ae04b,transparent); opacity:.55; }
+  .stat-num { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px;
+      letter-spacing:-0.02em; color:#e9eef7; }
+  .stat-label { margin-top:6px; font-size:13px; color:#93a3c0; line-height:1.5; }
+  .card-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:20px 0 8px; }
+  .feat { background:#0e1626; border:1px solid #1e2a44; border-radius:16px; padding:20px 22px;
+      transition:border-color .3s, transform .3s; }
+  .feat:hover { border-color:rgba(52,199,201,0.45); transform:translateY(-3px); }
+  .feat .tick { display:inline-flex; width:26px; height:26px; border-radius:8px; margin-bottom:12px;
+      align-items:center; justify-content:center; font-size:14px; color:#04121f; font-weight:700;
+      background:linear-gradient(120deg,#8ae04b,#34c7c9); }
+  .feat p { margin:0; color:#c3cee0; font-size:15px; line-height:1.65; }
+  .panel { position:relative; background:#0e1626; border:1px solid #1e2a44; border-radius:20px;
+      padding:30px 32px; margin:26px 0 8px; overflow:hidden; }
+  .panel::before { content:""; position:absolute; top:0; left:10%; right:10%; height:1px;
+      background:linear-gradient(90deg,transparent,#34c7c9,#8ae04b,transparent); }
+  .panel h2 { margin-top:0; }
+  .cta-row { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:40px 0 8px; }
+  .cta-primary { display:inline-block; padding:14px 28px; border-radius:999px;
+      font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; text-decoration:none;
+      color:#04121f; background:linear-gradient(120deg,#8ae04b 0%,#34c7c9 50%,#1e8fe6 100%);
+      background-size:180% 100%; animation:vGradShift 4s ease-in-out infinite;
+      box-shadow:0 10px 34px -12px rgba(52,199,201,0.65); transition:transform .2s, box-shadow .2s; }
+  .cta-primary:hover { transform:translateY(-2px); box-shadow:0 16px 44px -12px rgba(52,199,201,0.8); }
+  .cta-secondary { display:inline-block; padding:13px 26px; border-radius:999px;
       font-family:'Geist',sans-serif; font-weight:600; font-size:15px; text-decoration:none;
-      color:#06121a; background:linear-gradient(90deg,#5fb63f,#34c7c9); }
-  .cta-secondary { display:inline-block; padding:14px 26px; border-radius:999px;
-      font-family:'Geist',sans-serif; font-weight:600; font-size:15px; text-decoration:none;
-      color:#e9eef7; border:1px solid #2a3a5c; }
-  .faq { margin-top:56px; padding-top:8px; }
+      color:#e9eef7; border:1px solid #2a3a5c; transition:border-color .2s; }
+  .cta-secondary:hover { border-color:rgba(52,199,201,0.55); }
+  .faq { margin-top:56px; }
   .faq h2 { margin-bottom:20px; }
   .faq details { border:1px solid rgba(30,42,68,0.8); border-radius:12px;
-      padding:16px 18px; margin:0 0 10px; background:rgba(13,19,33,0.6); }
+      padding:16px 18px; margin:0 0 10px; background:rgba(13,19,33,0.6);
+      transition:border-color .3s; }
+  .faq details:hover { border-color:rgba(52,199,201,0.35); }
   .faq summary { cursor:pointer; font-family:'Space Grotesk',sans-serif; font-weight:600;
       font-size:16px; color:#e9eef7; }
   .faq p { margin:12px 0 2px; }
+  .lede { border-bottom:0; padding-bottom:0; margin-bottom:8px; font-size:17px; }
+  @media (max-width:820px) { .stat-band { grid-template-columns:1fr; }
+      .card-grid { grid-template-columns:1fr; } }
 
 </style>
 </head>
@@ -89,22 +127,27 @@
     <a href="/contact" class="scp1" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(120deg, rgb(138, 224, 75) 0%, rgb(52, 199, 201) 50%, rgb(30, 143, 230) 100%); color: rgb(4, 18, 31); font-family: &quot;Space Grotesk&quot;, sans-serif; font-weight: 600; font-size: 14px; padding: 9px 20px; border-radius: 999px; text-decoration: none; white-space: nowrap; flex: 0 0 auto; box-shadow: rgba(52, 199, 201, 0.65) 0px 10px 34px -12px; transition: transform 0.2s;">Free audit</a>
   </div></header>
 <main class="landing">
-  <p class="eyebrow">AI receptionist</p>
-  <h1>Never miss another call. Your AI receptionist, live in three weeks.</h1>
-  <p class="lede">An AI answering service for small businesses across the UK that picks up every call, message and form in seconds — books the job, takes the details and chases the follow-up while you get on with the work.</p>
+  <div class="hero-wrap">
+    <div class="hero-glow"></div>
+    <p class="eyebrow">AI receptionist</p>
+    <h1>Never miss another call. Your AI receptionist, <span class="grad-text">live in three weeks.</span></h1>
+    <p class="lede">An AI answering service for small businesses across the UK that picks up every call, message and form in seconds — books the job, takes the details and chases the follow-up while you get on with the work.</p>
+    <div class="cta-row"><a class="cta-primary" href="/contact">Get my free audit video</a><a class="cta-secondary" href="/calculator">Try the lead-response calculator</a></div>
+    <div class="stat-band"><div class="stat-card"><div class="stat-num">60<span style="font-size:18px"> seconds</span></div><div class="stat-label">Every call, form and message answered before they ring the next number.</div></div><div class="stat-card"><div class="stat-num">2–3<span style="font-size:18px"> weeks</span></div><div class="stat-label">From kickoff to live, with two to three hours of your time in total.</div></div><div class="stat-card"><div class="stat-num">£0<span style="font-size:18px"> upfront risk</span></div><div class="stat-label">You don't pay until it catches its first missed enquiry.</div></div></div>
+  </div>
 <h2>The phone is where you win or lose the job</h2>
 <p>When a customer calls and you're mid-job, driving, or with another customer, the phone goes to voicemail. They hang up and ring the next name on the list. For a small business, that's not a missed call — it's a lost job, a lost booking, a lost patient or a lost valuation.</p>
 <p>An AI receptionist changes that. It answers every call on the first ring, any time of day, sounds like a member of your team, and does the things a great receptionist would do: takes the enquiry, answers the common questions, books it into your diary, and chases the follow-up. You get the message and the booking — without being glued to the phone.</p>
 <h2>What your AI receptionist does</h2>
-<ul>
-<li>Answers every call, WhatsApp message, web form and social enquiry — 24/7, in seconds, not minutes.</li>
-<li>Answers the questions you get asked daily: prices, opening times, availability, "do you cover my area?"</li>
-<li>Qualifies the enquiry so you only chase real leads.</li>
-<li>Books appointments and jobs straight into your calendar.</li>
-<li>Sends confirmations, reminders and follow-ups automatically.</li>
-<li>Hands over to you the moment a human is needed — with the full context.</li>
-</ul>
 <p>It's an AI answering service, not an answering machine. It holds a natural conversation, knows your business, and escalates when it should.</p>
+<div class="card-grid">
+<div class="feat"><span class="tick">✓</span><p>Answers every call, WhatsApp message, web form and social enquiry — 24/7, in seconds, not minutes.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Answers the questions you get asked daily: prices, opening times, availability, "do you cover my area?"</p></div>
+<div class="feat"><span class="tick">✓</span><p>Qualifies the enquiry so you only chase real leads.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Books appointments and jobs straight into your calendar.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Sends confirmations, reminders and follow-ups automatically.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Hands over to you the moment a human is needed — with the full context.</p></div>
+</div>
 <h2>Built for how small businesses actually run</h2>
 <p>If you're a plumber, electrician, locksmith or builder — it books the job and captures the address while you're on the tools. If you run a clinic, salon or studio — it fills the diary and handles reschedules. If you run a local service business — it turns "we'll call you back" into "you're booked in."</p>
 <p>It plugs into the phone number, WhatsApp and website you already have, and the tools you already use. No new hardware, no answering service scripts, no call-centre retainer.</p>
@@ -112,14 +155,16 @@
 <p>Your AI receptionist is set up in your voice, with your pricing, your services and your availability. It greets callers naturally, answers in plain English, and never puts anyone on hold. If it can't confidently handle something, it transfers the call or takes a message — it never guesses.</p>
 <p>Callers get an instant answer instead of voicemail. That's the difference between a booking and a customer who's already rung someone else.</p>
 <h2>What you get back</h2>
-<ul>
-<li>Fewer missed calls turning into lost work.</li>
-<li>Every enquiry answered, logged and followed up.</li>
-<li>Hours back every week that used to go on phone tag and admin.</li>
-<li>A diary that fills itself while you do the work.</li>
-</ul>
+<div class="card-grid">
+<div class="feat"><span class="tick">✓</span><p>Fewer missed calls turning into lost work.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Every enquiry answered, logged and followed up.</p></div>
+<div class="feat"><span class="tick">✓</span><p>Hours back every week that used to go on phone tag and admin.</p></div>
+<div class="feat"><span class="tick">✓</span><p>A diary that fills itself while you do the work.</p></div>
+</div>
+<div class="panel">
 <h2>How we build it — and what it costs</h2>
 <p>It's done for you. We scope your AI receptionist to your volume and tools, quote one fixed price before any work starts, and have it live in two to three weeks. You don't pay until it catches its first missed enquiry. Running costs are typically £30–£80 a month on your own accounts. Voltara is taking on three founding clients at half the standard rate.</p>
+</div>
 <h2>See it before you commit</h2>
 <p>Send us your website and we'll send back a short video: what actually happens when someone calls you today, what an AI receptionist would do differently, and exactly where we'd start. No call needed. Prefer to see the numbers? Try the lead-response calculator.</p>
 <div class="cta-row"><a class="cta-primary" href="/contact">Get my free audit video</a><a class="cta-secondary" href="/calculator">Try the lead-response calculator</a></div>
