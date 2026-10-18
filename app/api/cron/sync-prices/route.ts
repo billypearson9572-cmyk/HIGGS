@@ -2,7 +2,7 @@ import { revalidateTag } from "next/cache";
 import { brand } from "@/lib/brand";
 
 /**
- * Live price sync. Vercel Cron calls this every 4 hours (vercel.json).
+ * Live price sync. Vercel Cron calls this daily (vercel.json). On Vercel Pro, change the schedule to every 4 hours.
  *
  * For each Shopify product with a `custom.tcg_api_id` metafield (e.g. "swsh8-271", the
  * Pokémon TCG API card id), it:
