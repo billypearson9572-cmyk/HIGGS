@@ -1,0 +1,103 @@
+# Voltara Digital configuration for Sellbird. No secrets belong in this file.
+persona:
+  name: Billy Pearson
+  company: Voltara Digital
+  role: Founder
+  email: info@voltaradigital.com
+  linkedin: ''
+  tone: plain-spoken, practical, British English, no jargon or hype
+product:
+  name: Voltara lead system
+  description: Voltara Digital is a UK AI automation agency. Its lead system answers every call, web form
+    and message within 60 seconds, qualifies the enquiry, books good leads into the calendar and follows
+    up automatically, built on the phone number, inbox, calendar and CRM the business already uses. Done
+    for you, live in about three weeks.
+  pricing: Fixed price per project, agreed before work starts. No retainer or lock-in. No invoice until
+    it has caught a first missed enquiry or 30 days after go-live.
+  key_benefits:
+  - Every enquiry gets a personal reply within a minute, day or night
+  - Missed calls, forms, WhatsApp and social messages land in one place and are followed up automatically
+  - Good leads book themselves into your calendar; time-wasters are filtered out
+  - 'Runs on your own accounts and tools: your data, no lock-in'
+  - About two to three hours of your time; live in around three weeks
+  objection_responses:
+    too expensive: Fair. It's one fixed price agreed up front, and nothing is invoiced until it has caught
+      a first missed enquiry. Happy to send the audit first so you can see what it would recover.
+    already have a solution: Makes sense. What happens today when an enquiry comes in at 9pm or while
+      you're on a job?
+    not interested: No problem at all, I won't follow up. Thanks for letting me know.
+    is this a bot replying to my customers: You approve every message template before it goes live and
+      it replies in your words. Anything it isn't sure about goes straight to a person.
+  offer:
+    primary: Done-for-you lead response system, fixed project price
+    entry: 'A free audit: a short video showing what actually happens when someone enquires with your
+      business today, and where we''d start'
+    goal: get_reply
+    booking_method: ask_preference
+    booking_url: ''
+    meeting_duration: 15 minutes
+    meeting_owner: Billy Pearson
+icp:
+  industries:
+  - roofing
+  - plumbing
+  - electrician
+  - building contractor
+  - dentist
+  company_size: 2-50 employees
+  titles:
+  - Owner
+  - Director
+  - Managing Director
+  - Practice Manager
+  geography:
+  - Manchester, UK
+  - Leeds, UK
+  - Birmingham, UK
+  - Bristol, UK
+  hiring_signals:
+  - Receptionist
+  - Office Administrator
+  - Customer Service
+channels:
+  email:
+    enabled: true
+    provider: gmail
+    max_daily_sends: 20
+    require_approval: true
+    send_to_risky: false
+    max_bounce_rate: 0.05
+    warmup:
+      start_date: ''
+      min_days: 14
+      start_sends: 5
+      daily_increase: 3
+      dkim_selector: ''
+    signature:
+      logo: ''
+      width: 120
+      alt: ''
+      link: ''
+      direction: auto
+    link_domains:
+    - voltaradigital.com
+  linkedin:
+    enabled: false
+    max_daily_connections: 20
+    max_daily_messages: 10
+usage:
+  max_daily_claude_percent: 80
+  heartbeat_interval_minutes: 15
+  quiet_hours:
+    start: '22:00'
+    end: 07:00
+    timezone: Europe/London
+compliance:
+  postal_address: ''
+  opt_out_line: Not relevant? Just say so and I won't email you again.
+  do_not_contact: []
+  precleared:
+    enabled: true
+    sender_country: GB
+    address_source: published
+    prospect_country: GB
