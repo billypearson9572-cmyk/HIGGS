@@ -147,7 +147,10 @@ function compare(post, { u, w, h }) {
                letter-spacing:${-1.6 * u}px;${i === accent ? '' : `color:${colors.fg};`}
                margin-top:${i ? 4 * u : 0}px;">${esc(l)}</div>`).join('')}
   </div>
-  <div style="position:absolute;left:${86 * u}px;right:${86 * u}px;top:${330 * u}px;display:flex;gap:${56 * u}px;">
+  <!-- Clipped above the closer: the list is meant to overrun, and on shorter
+       canvases it would otherwise reappear below the fade, over the name plate. -->
+  <div style="position:absolute;left:${86 * u}px;right:${86 * u}px;top:${330 * u}px;bottom:${250 * u}px;
+              overflow:hidden;display:flex;gap:${56 * u}px;">
     ${col(left, false)}
     <div style="width:1px;background:linear-gradient(180deg,rgba(148,163,184,.30),transparent);"></div>
     ${col(right, true)}
