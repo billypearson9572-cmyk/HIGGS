@@ -114,7 +114,7 @@ export const podcast = {
  * visitor who arrived from an email or an ad has nowhere to wander off to.
  * Add a path here and the Navbar and Footer collapse automatically.
  */
-export const landingPaths = ["/leads"] as const;
+export const landingPaths = ["/leads", "/growth"] as const;
 
 export function isLandingPath(pathname: string) {
   return landingPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
