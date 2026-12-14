@@ -17,7 +17,7 @@ import { VslPlayer } from "@/components/VslPlayer";
 export const metadata: Metadata = {
   title: "Watch this first",
   description:
-    "A new website included, an AI receptionist answering 24/7, instant lead follow-up, reviews and every lead in one inbox — set up and run for you, £300 a month. No contract, cancel anytime.",
+    "A new website included, an AI receptionist answering 24/7, instant lead follow-up, reviews and every lead in one inbox, all set up and run for you. £300 a month. No contract, cancel anytime.",
   alternates: { canonical: "/growth" },
   // Campaign landing page for email and ads: kept out of the index so it
   // never competes with the homepage.
@@ -30,7 +30,7 @@ const included = [
     icon: Globe,
     title: "Your new website",
     points: [
-      "Designed, written and set up for you — included, not extra",
+      "Designed, written and set up for you. Included, not extra",
       "Fast, mobile-first and tuned for Google",
       "Enquiry form straight to your phone and email",
       "Hosting, security and updates handled",
@@ -72,7 +72,7 @@ const included = [
     title: "Reporting & support",
     points: [
       "A monthly report of calls, leads and bookings",
-      "A real person to message — no ticket queue",
+      "A real person to message, no ticket queue",
     ],
   },
 ];
@@ -80,15 +80,15 @@ const included = [
 const objections = [
   {
     q: "Been burned by an agency before?",
-    a: "No contract, no setup fee, cancel anytime, and you keep your domain. And you get a real person to message whenever you need something — not a ticket queue.",
+    a: "No contract, no setup fee, cancel anytime, and you keep your domain. And you get a real person to message whenever you need something, not a ticket queue.",
   },
   {
     q: "How much work is it for me?",
-    a: "About an hour of your time, total. We put the site together from what you already have — your reviews, photos and socials — then run everything week to week. You approve things; we do them.",
+    a: "About an hour of your time, total. We put the site together from what you already have: your reviews, photos and socials. Then we run everything week to week. You approve things; we do them.",
   },
   {
     q: "Will the AI sound like a robot?",
-    a: "You approve every message before it goes live, and it speaks in your words. Anything it isn't sure about goes straight to a human — you, or us.",
+    a: "You approve every message before it goes live, and it speaks in your words. Anything it isn't sure about goes straight to a human: you, or us.",
   },
   {
     q: "What if I miss a call?",
@@ -96,17 +96,17 @@ const objections = [
   },
   {
     q: "What's the catch at £300 a month?",
-    a: "There isn't one — it's this price because the systems do the repetitive work and we run the same proven stack for every client. You're paying for the set-up, the tuning, and a real person keeping an eye on it.",
+    a: "There isn't one. It's this price because the systems do the repetitive work and we run the same proven stack for every client. You're paying for the set-up, the tuning, and a real person keeping an eye on it.",
   },
   {
     q: "Do I have to get on a call?",
-    a: "No. Fill in the form and you'll get everything back by message. If you'd rather talk it through, we're happy to — it's your choice, not a hoop.",
+    a: "No. Fill in the form and you'll get everything back by message. If you'd rather talk it through, we're happy to. It's your choice, not a hoop.",
   },
 ];
 
 const trustRow = [
   "No setup fee",
-  "No contract — cancel anytime",
+  "No contract, cancel anytime",
   "You keep your domain",
 ];
 
@@ -130,7 +130,7 @@ export default function GrowthLandingPage() {
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">
               A brand-new website, an AI receptionist answering 24/7, instant
               lead follow-up, missed-call text-back, reviews and every lead in
-              one inbox — all set up and run for you.{" "}
+              one inbox, all set up and run for you.{" "}
               <span className="font-semibold text-fg">£300 a month.</span>
             </p>
           </div>
@@ -272,7 +272,7 @@ export default function GrowthLandingPage() {
               <GradientText>for your business.</GradientText>
             </h2>
             <p className="mt-5 text-base leading-relaxed text-muted">
-              Tell us about your business — it takes about a minute. We&apos;ll
+              Tell us about your business. It takes about a minute. We&apos;ll
               come back the same working day with what we&apos;d set up, what it
               replaces, and when it could be live. No call needed, no
               obligation.

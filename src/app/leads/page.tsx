@@ -79,7 +79,7 @@ const objections = [
   },
   {
     q: "What does it cost?",
-    a: "£300 a month, flat — and that includes a brand-new website, the AI receptionist, follow-up, reviews and the inbox. No setup fee, no contract, cancel anytime, and you keep your domain.",
+    a: "£300 a month, flat, and that includes a brand-new website, the AI receptionist, follow-up, reviews and the inbox. No setup fee, no contract, cancel anytime, and you keep your domain.",
   },
   {
     q: "What if it doesn't work?",
@@ -232,7 +232,7 @@ export default function LeadsLandingPage() {
               </div>
               <div className="flex flex-col gap-3">
                 {[
-                  "Your new website — included, not extra",
+                  "Your new website, included, not extra",
                   "AI receptionist answering 24/7",
                   "Missed-call text-back & automatic follow-up",
                   "Reviews, bookings and one inbox",
