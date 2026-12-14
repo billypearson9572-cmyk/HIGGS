@@ -22,10 +22,22 @@ export const siteConfig = {
   location: "United Kingdom · Working with SMEs everywhere",
 
   /**
-   * Scheduling link (Calendly, Cal.com, etc.). Not surfaced yet. When you
-   * have one, paste it here and a "Book a call" button can be wired up.
+   * Scheduling link — Billy uses Cal.com. Paste the full booking URL, e.g.
+   * "https://cal.com/billy-pearson/15min", and the /book page swaps its
+   * fallback form for the live scheduler. Provider-agnostic: it is embedded in
+   * an iframe, so any scheduler that allows embedding works.
+   *
+   * Deliberately NOT the primary CTA anywhere. A booked call is the escape
+   * hatch for people who would rather talk; the audit is the front door.
    */
   bookingUrl: "",
+
+  /**
+   * Live demo number (Twilio). When set (e.g. "07123 456789"), the homepage
+   * hero shows "Text DEMO to ..." as the primary call to action — the visitor
+   * texts it and watches the system reply in seconds. Leave blank to hide.
+   */
+  demoNumber: "",
 
   /**
    * Contact form delivery (in priority order):
@@ -48,14 +60,65 @@ export const siteConfig = {
 };
 
 /**
- * The site's primary call-to-action: a free consultation, requested via the
- * contact form. Used by buttons across the site so the offer stays consistent.
+ * The site's primary call-to-action: a free audit.
+ *
+ * Deliberately not "book a consult". Asking for a meeting only converts people
+ * who have already decided they need us — and it makes the first thing we do
+ * to a stranger a request rather than a favour. The audit inverts that:
+ * we go and look at their enquiry route and send them what we find. It gets
+ * read late at night, re-read, and forwarded to a business partner, none of
+ * which a call does.
+ *
+ * The button never says "video", even though a video is usually what we send.
+ * Naming the format makes the offer sound like a deliverable to evaluate;
+ * "free audit" is the thing they actually want, and it leaves us free to send
+ * a written breakdown when that suits the prospect better.
+ *
+ * A call is still offered everywhere. It just isn't the price of entry.
  */
 export const cta = {
-  label: "Book a free consultation",
-  shortLabel: "Free consultation",
+  label: "Get my free audit",
+  shortLabel: "Free audit",
   href: "/contact",
 } as const;
+
+/**
+ * The Voltara podcast — powers the /podcast page and the outreach invites.
+ *
+ * Rename anything freely; the page reads it all from here. Leave the platform
+ * links blank until the show is live and they stay hidden. `episodes` starts
+ * empty and the page shows an honest "now recording" state until you add real
+ * ones, so nothing ever looks faked.
+ */
+export const podcast = {
+  name: "Stateside",
+  tagline: "How American businesses win, and what UK founders can learn from them.",
+  intro:
+    "A relaxed remote interview with US founders and owners about how they really build, sell and grow. We dig into the American playbook so UK listeners can apply it at home. No fluff and no hard sell, just a good conversation you get to keep and share.",
+  host: "Billy Pearson, Voltara Digital",
+  // Roughly how long a recording takes, shown on the page.
+  length: "30–40 minutes, recorded remotely over Zoom",
+  // Where episodes live once published. Any blank link is hidden.
+  links: {
+    youtube: "",
+    spotify: "",
+    apple: "",
+  },
+  // Add episodes as you record them: { title, guest, company, url }.
+  episodes: [] as { title: string; guest: string; company: string; url: string }[],
+} as const;
+
+/**
+ * Conversion landing pages used in cold outreach and paid ads. They render
+ * with stripped-back chrome (logo and one call to action, no nav links) so a
+ * visitor who arrived from an email or an ad has nowhere to wander off to.
+ * Add a path here and the Navbar and Footer collapse automatically.
+ */
+export const landingPaths = ["/leads"] as const;
+
+export function isLandingPath(pathname: string) {
+  return landingPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
 export type NavItem = { title: string; href: string };
 
@@ -65,5 +128,6 @@ export const mainNav: NavItem[] = [
   { title: "Calculator", href: "/lead-calculator" },
   { title: "About", href: "/about" },
   { title: "Blog", href: "/blog" },
+  { title: "Podcast", href: "/podcast" },
   { title: "Contact", href: "/contact" },
 ];
