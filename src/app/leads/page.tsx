@@ -17,7 +17,7 @@ import { ContactForm } from "@/components/ContactForm";
 export const metadata: Metadata = {
   title: "Stop losing leads to slow replies",
   description:
-    "A done-for-you lead system for UK businesses: every call, form and message answered in 60 seconds, qualified, booked and followed up automatically. Live in three weeks.",
+    "A done-for-you lead system for UK businesses: every call, form and message answered in 60 seconds, qualified, booked and followed up automatically. £300 a month, new website included.",
   alternates: { canonical: "/leads" },
   // Campaign landing page: kept out of the index so it never competes with
   // the homepage for the same terms.
@@ -75,15 +75,15 @@ const objections = [
   },
   {
     q: "How long until it's running?",
-    a: "Live in about three weeks. Your total time involved is two to three hours, because building it is our job, not yours.",
+    a: "Live in about three weeks. Your total time involved is about an hour, because running it is our job, not yours.",
   },
   {
     q: "What does it cost?",
-    a: "It's priced per project, because it depends on your volume and tools. We look at your setup first, then you get one fixed price before any work starts. Founding clients pay half.",
+    a: "£300 a month, flat — and that includes a brand-new website, the AI receptionist, follow-up, reviews and the inbox. No setup fee, no contract, cancel anytime, and you keep your domain.",
   },
   {
     q: "What if it doesn't work?",
-    a: "Then you don't pay. No invoice goes out until it has caught your first missed enquiry, or 30 days after it goes live, whichever comes first \u2014 and if it isn't live within 30 days of kickoff you don't pay at all. The risk sits with us, which is the only fair way round when you haven't worked with us before.",
+    a: "Then you cancel, and that's the end of it. There's no contract and no setup fee, so if month one doesn't earn its keep you walk away having risked almost nothing. That's the only fair way round when you haven't worked with us before.",
   },
   {
     q: "Do I have to get on a call?",
@@ -130,8 +130,8 @@ export default function LeadsLandingPage() {
               </Link>
             </div>
             <p className="mt-6 text-sm text-muted">
-              You don&apos;t pay until it catches your first missed enquiry ·
-              Built on your existing tools · You own it
+              No setup fee · No contract, cancel anytime · Your new website
+              included
             </p>
           </div>
         </Container>
@@ -215,27 +215,27 @@ export default function LeadsLandingPage() {
             <div className="glow-radial pointer-events-none absolute -top-20 right-0 h-64 w-96" />
             <div className="relative grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
               <div>
-                <Eyebrow>Founding clients</Eyebrow>
+                <Eyebrow>The growth plan</Eyebrow>
                 <h2 className="mt-5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                  Three spots.{" "}
-                  <GradientText>Half the standard rate.</GradientText>
+                  Everything, for{" "}
+                  <GradientText>£300 a month.</GradientText>
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-muted">
-                  Voltara is new, and I&apos;d rather trade than pretend
-                  otherwise. Three founding clients get the same build at half
-                  price, in exchange for a case study, a testimonial and one
-                  introduction. In writing, both ways.
+                  Your new website included, an AI receptionist answering 24/7,
+                  every lead followed up and booked in, reviews on autopilot and
+                  one inbox for the lot. Most agencies charge £3–5k just for the
+                  website. Here, it&apos;s in the plan.
                 </p>
                 <p className="mt-4 text-sm font-medium text-fg/80">
-                  Billy Pearson, founder
+                  No setup fee · No contract · Cancel anytime
                 </p>
               </div>
               <div className="flex flex-col gap-3">
                 {[
-                  "One fixed price, agreed before we start",
-                  "Live in about three weeks",
-                  "Your accounts, your data, no lock-in",
-                  "Support afterwards is optional",
+                  "Your new website — included, not extra",
+                  "AI receptionist answering 24/7",
+                  "Missed-call text-back & automatic follow-up",
+                  "Reviews, bookings and one inbox",
                 ].map((line) => (
                   <div
                     key={line}
