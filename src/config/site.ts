@@ -10,7 +10,7 @@ export const siteConfig = {
   shortName: "Voltara",
   tagline: "AI systems that win you customers and run the busywork",
   description:
-    "Voltara Digital is an AI automation agency. We set up systems that sell for you, serve your customers and run your back office — from AI sales automation and chatbots to custom tech and internal ops, all done for you.",
+    "Voltara Digital is an AI automation agency. We build systems that sell for you, serve your customers and run your back office — from AI sales automation and chatbots to custom builds and internal ops, all done for you.",
 
   // Your live domain. Used for SEO and share links.
   url: "https://voltaradigital.com",
