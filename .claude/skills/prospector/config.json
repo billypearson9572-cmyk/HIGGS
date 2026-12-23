@@ -1,0 +1,83 @@
+{
+  "voltara": {
+    "name": "Voltara Digital",
+    "site": "https://voltaradigital.com",
+    "email": "info@voltaradigital.com",
+    "growthUrl": "https://voltaradigital.com/growth",
+    "offer": {
+      "price": "£300 a month",
+      "terms": ["No setup fee", "No contract, cancel any time", "You keep your domain"],
+      "includes": [
+        "This website, finished with your wording and photos",
+        "An AI receptionist that answers enquiries day and night",
+        "A text back to every missed call",
+        "Enquiry follow-up so nobody is forgotten",
+        "Review requests after each job",
+        "A plain monthly report"
+      ]
+    },
+    "web3formsKey": "",
+    "claimPaymentLink": "",
+    "analytics": false
+  },
+  "hosting": {
+    "teamId": "team_R1oL0ZqG4mHuEaNX42AY4Liy",
+    "publicOrigin": "https://voltaradigital.com",
+    "previewsProject": "voltara-previews",
+    "previewsOrigin": "https://voltara-previews.vercel.app",
+    "stateProject": "voltara-prospector-state",
+    "reservedSlugs": [
+      "about", "api", "blog", "book", "calculator", "contact", "growth", "index", "lead-calculator", "leads",
+      "podcast", "privacy", "public", "services", "signature", "v2", "preview-kit", "_next", "_vercel",
+      "robots.txt", "sitemap.xml", "favicon.ico", "voltara.js", "admin", "login", "terms"
+    ]
+  },
+  "daily": {
+    "count": 10,
+    "searchesPerRun": 8,
+    "retentionDays": 45,
+    "followUpDays": [3, 8]
+  },
+  "targets": {
+    "towns": [],
+    "trades": []
+  },
+  "trades": [
+    { "trade": "roofer", "query": "roofers", "direction": "works", "value": 3 },
+    { "trade": "builder", "query": "builders", "direction": "works", "value": 3 },
+    { "trade": "driveways", "query": "driveway contractors", "direction": "works", "value": 3 },
+    { "trade": "fencing", "query": "fencing contractors", "direction": "works", "value": 2 },
+    { "trade": "scaffolder", "query": "scaffolders", "direction": "works", "value": 2 },
+    { "trade": "groundworks", "query": "groundworks contractors", "direction": "works", "value": 2 },
+    { "trade": "garage", "query": "car repair garages", "direction": "works", "value": 2 },
+    { "trade": "skip hire", "query": "skip hire", "direction": "works", "value": 2 },
+    { "trade": "electrician", "query": "electricians", "direction": "signal", "value": 3 },
+    { "trade": "plumber", "query": "plumbers", "direction": "signal", "value": 3 },
+    { "trade": "heating engineer", "query": "heating engineers", "direction": "signal", "value": 3 },
+    { "trade": "locksmith", "query": "locksmiths", "direction": "signal", "value": 2 },
+    { "trade": "alarms and cctv", "query": "burglar alarm installers", "direction": "signal", "value": 2 },
+    { "trade": "chimney sweep", "query": "chimney sweeps", "direction": "ledger", "value": 2 },
+    { "trade": "joiner", "query": "joiners", "direction": "ledger", "value": 3 },
+    { "trade": "stonemason", "query": "stonemasons", "direction": "ledger", "value": 2 },
+    { "trade": "plasterer", "query": "plasterers", "direction": "ledger", "value": 2 },
+    { "trade": "painter and decorator", "query": "painters and decorators", "direction": "ledger", "value": 2 },
+    { "trade": "upholsterer", "query": "upholsterers", "direction": "ledger", "value": 1 },
+    { "trade": "butcher", "query": "butchers", "direction": "ledger", "value": 1 },
+    { "trade": "landscaper", "query": "landscape gardeners", "direction": "grove", "value": 3 },
+    { "trade": "gardener", "query": "gardeners", "direction": "grove", "value": 2 },
+    { "trade": "tree surgeon", "query": "tree surgeons", "direction": "grove", "value": 3 },
+    { "trade": "florist", "query": "florists", "direction": "grove", "value": 1 },
+    { "trade": "dog groomer", "query": "dog groomers", "direction": "grove", "value": 1 },
+    { "trade": "hair salon", "query": "hair salons", "direction": "parlour", "value": 1 },
+    { "trade": "barber", "query": "barbers", "direction": "parlour", "value": 1 },
+    { "trade": "beauty salon", "query": "beauty salons", "direction": "parlour", "value": 1 },
+    { "trade": "cafe", "query": "cafes", "direction": "parlour", "value": 1 },
+    { "trade": "cleaner", "query": "cleaning services", "direction": "bright", "value": 2 },
+    { "trade": "window cleaner", "query": "window cleaners", "direction": "bright", "value": 2 },
+    { "trade": "removals", "query": "removal companies", "direction": "bright", "value": 2 },
+    { "trade": "driving instructor", "query": "driving instructors", "direction": "bright", "value": 1 },
+    { "trade": "pest control", "query": "pest control", "direction": "bright", "value": 2 },
+    { "trade": "mobile valeting", "query": "mobile car valeting", "direction": "bright", "value": 1 },
+    { "trade": "oven cleaning", "query": "oven cleaning", "direction": "bright", "value": 1 }
+  ]
+}

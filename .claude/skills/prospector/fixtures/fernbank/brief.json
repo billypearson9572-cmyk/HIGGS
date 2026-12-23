@@ -1,0 +1,142 @@
+{
+  "v": 1,
+  "slug": "fernbank-chimney-sweeps",
+  "key": "fixture:fernbank",
+  "business": {
+    "name": "Fernbank Chimney Sweeps",
+    "short_name": "Fernbank",
+    "trade": "chimney sweep",
+    "category": "Chimney sweep",
+    "legal_form": "sole-trader",
+    "company_number": null,
+    "owner": "Tom"
+  },
+  "contact": {
+    "phone": { "e164": "+447700900123", "display": "07700 900123", "mobile": true },
+    "phone2": { "e164": "+441632960123", "display": "01632 960123", "mobile": false },
+    "whatsapp": true,
+    "email": "hello@fernbanksweeps.example",
+    "address": { "lines": [], "town": "Otley", "postcode": "LS21", "public": false },
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Otley",
+    "website": null,
+    "socials": { "facebook": null, "instagram": null }
+  },
+  "hours": {
+    "mon": [["08:00", "18:00"]],
+    "tue": [["08:00", "18:00"]],
+    "wed": [["08:00", "18:00"]],
+    "thu": [["08:00", "18:00"]],
+    "fri": [["08:00", "18:00"]],
+    "sat": [["09:00", "13:00"]],
+    "sun": []
+  },
+  "reputation": {
+    "rating": 4.9,
+    "count": 127,
+    "source": "Google",
+    "url": "https://www.google.com/maps/search/?api=1&query=Otley",
+    "quotes": [
+      { "text": "Turned up when he said he would, sheeted everything and left the room cleaner than he found it. Stove draws properly for the first time in years.", "author": "Sarah T", "when": "2 months ago" },
+      { "text": "Found a jackdaw nest halfway up the flue that two other sweeps had missed. Showed me the camera footage before and after.", "author": "Imran H", "when": "5 months ago" },
+      { "text": "Certificate emailed the same evening, which is what our insurer wanted. Booked again for next autumn.", "author": "Margaret O", "when": "a year ago" }
+    ]
+  },
+  "services": [
+    { "name": "Chimney sweeping", "note": "Open fires, stoves, Agas and Rayburns", "price": null, "source": "fixture" },
+    { "name": "Stove servicing", "note": "Rope seals, fire bricks, glass and baffles", "price": null, "source": "fixture" },
+    { "name": "Bird guards and cowls", "note": "Supplied and fitted", "price": null, "source": "fixture" },
+    { "name": "CCTV flue surveys", "note": "Camera inspection with recorded footage", "price": null, "source": "fixture" },
+    { "name": "Nest removal", "note": "Jackdaw and squirrel nests, outside nesting season", "price": null, "source": "fixture" }
+  ],
+  "areas": ["Otley", "Ilkley", "Burley in Wharfedale", "Menston", "Guiseley", "Pool in Wharfedale", "Addingham", "Bramhope"],
+  "about": [
+    "Tom has swept chimneys around Otley since 2009. He works alone, so the person who answers the phone is the person who turns up.",
+    "Every job is sheeted, swept with rods and a vacuum, smoke tested and signed off with a certificate your insurer will accept."
+  ],
+  "claims": [
+    { "text": "HETAS approved sweep", "evidence": "Fixture fact", "source": "fixture" },
+    { "text": "Fully insured", "evidence": "Fixture fact", "source": "fixture" },
+    { "text": "Certificate issued after every sweep", "evidence": "Fixture fact", "source": "fixture" },
+    { "text": "Sweeping since 2009", "evidence": "Fixture fact", "source": "fixture" }
+  ],
+  "since": 2009,
+  "brand": {
+    "logo": { "file": "raw/logo/logo-source.png", "svg": null, "w": 640, "h": 212, "bg": "transparent", "bg_hex": null, "ink": "dark", "source": "fixture" },
+    "colors": [
+      { "hex": "#e2571c", "weight": 0.62, "from": "logo" },
+      { "hex": "#c9a25a", "weight": 0.1, "from": "photo" }
+    ],
+    "fonts": [],
+    "notes": "A one-man craft business. Soot black and ember orange, with brass from the tools. Plain spoken and proud of being tidy."
+  },
+  "photos": [
+    { "id": "p01", "file": "raw/photos/01-sweep-at-work.jpg", "w": 1600, "h": 900, "source": "fixture", "source_url": null, "alt": "A sweep feeding rods up a stone fireplace, the hearth sheeted in dust cloths", "subject": "work", "quality": 5, "focus": "55% 40%" },
+    { "id": "p02", "file": "raw/photos/02-brushes-and-rods.jpg", "w": 900, "h": 675, "source": "fixture", "source_url": null, "alt": "Sweeping brushes and brass-jointed rods laid out on a dust sheet", "subject": "detail", "quality": 4, "focus": "50% 50%" },
+    { "id": "p03", "file": "raw/photos/03-chimney-pots.jpg", "w": 900, "h": 675, "source": "fixture", "source_url": null, "alt": "A row of clay chimney pots on a stone stack against a grey sky", "subject": "work", "quality": 4, "focus": "50% 35%" },
+    { "id": "p04", "file": "raw/photos/04-lit-stove.jpg", "w": 900, "h": 675, "source": "fixture", "source_url": null, "alt": "A wood burning stove alight in a stone hearth", "subject": "work", "quality": 4, "focus": "50% 55%" }
+  ],
+  "existing_site": null,
+  "sources": [{ "url": "fixture", "what": "Fictional business used for tests" }],
+  "pitch": { "score": 9, "why": ["No website", "127 Google reviews with nowhere to send people"], "route": "call", "angle": "Busy every autumn, invisible to anyone who searches rather than asks a neighbour." },
+  "copy": {
+    "meta_title": "Fernbank Chimney Sweeps | Chimney sweep in Otley",
+    "meta_description": "Chimney sweeping, stove servicing and flue surveys across Otley and Wharfedale. HETAS approved, fully insured, certificate after every sweep.",
+    "tagline": "Chimney sweep, Otley and Wharfedale",
+    "headline": "A clean chimney.\nA safer fire.",
+    "subhead": "Sweeping, stove servicing and flue surveys across Otley and Wharfedale. Sheeted, smoke tested and certificated, every time.",
+    "cta": { "primary": "call", "label": "Call 07700 900123" },
+    "intro": {
+      "heading": "One sweep, start to finish",
+      "body": [
+        "Tom has swept chimneys around Otley since 2009. He works alone, so the person who answers the phone is the person who turns up.",
+        "Every job is sheeted, swept with rods and a vacuum, smoke tested and signed off with a certificate your insurer will accept."
+      ]
+    },
+    "services": {
+      "heading": "What Fernbank does",
+      "intro": null,
+      "items": [
+        { "name": "Chimney sweeping", "detail": "Open fires, stoves, Agas and Rayburns. Swept with rods and a vacuum, then smoke tested before the sheets come up.", "photo": "p01", "price": null },
+        { "name": "Stove servicing", "detail": "Rope seals, fire bricks, glass and baffles checked and replaced where they are worn.", "photo": "p04", "price": null },
+        { "name": "Bird guards and cowls", "detail": "Supplied and fitted to stop nests, downdraught and rain getting into the flue.", "photo": "p03", "price": null },
+        { "name": "CCTV flue surveys", "detail": "A camera goes the full height of the flue and you get the recorded footage.", "photo": null, "price": null },
+        { "name": "Nest removal", "detail": "Jackdaw and squirrel nests cleared outside nesting season, with the flue swept afterwards.", "photo": null, "price": null }
+      ]
+    },
+    "areas": { "heading": "Where Fernbank works", "intro": "Based in Otley and out most days along the valley." },
+    "reviews": { "heading": "What customers say" },
+    "about": {
+      "heading": "Sweeping since 2009",
+      "body": [
+        "Fernbank is one person with a van, a set of rods and a HETAS card. That keeps it simple: you speak to Tom, Tom does the job, Tom signs the certificate."
+      ]
+    },
+    "gallery": { "heading": "Recent work" },
+    "pay": { "heading": "Pay online", "body": "Settle your invoice by card once the job is done.", "button": "Pay an invoice" },
+    "contact": { "heading": "Book a sweep", "body": "Call or message with your postcode and what you burn. Autumn fills up early." },
+    "form": { "heading": "Ask for a date", "service_field": true, "postcode_field": true, "submit": "Send my enquiry" },
+    "faqs": [
+      { "q": "How often should a chimney be swept?", "a": "At least once a year if you burn smokeless fuel or gas, and twice if you burn wood or coal." },
+      { "q": "Do I get a certificate?", "a": "Yes. A certificate is issued after every sweep." },
+      { "q": "Is there any mess?", "a": "The hearth is sheeted before any work starts and vacuumed before the sheets come up." }
+    ],
+    "chat": [
+      { "k": ["hours", "open", "when", "time", "saturday", "sunday", "weekend"], "a": "Fernbank is open Monday to Friday 8am to 6pm and Saturday 9am to 1pm." },
+      { "k": ["area", "cover", "where", "come", "ilkley", "otley", "menston", "guiseley"], "a": "Fernbank covers Otley, Ilkley, Burley in Wharfedale, Menston, Guiseley, Pool in Wharfedale, Addingham and Bramhope." },
+      { "k": ["certificate", "insurance", "insurer", "insured", "hetas"], "a": "Tom is a HETAS approved sweep and fully insured. You get a certificate after every sweep." },
+      { "k": ["price", "cost", "much", "quote", "charge"], "a": "Prices depend on the fire and the flue. Leave your number and Tom will give you a price the same day." },
+      { "k": ["nest", "bird", "jackdaw", "squirrel", "cowl"], "a": "Yes. Nests are removed outside nesting season, and bird guards and cowls are supplied and fitted." },
+      { "k": ["book", "appointment", "available", "date", "slot"], "a": "The quickest way to book is to call or message 07700 900123 with your postcode." }
+    ]
+  },
+  "design": {
+    "direction": "ledger",
+    "hero": "photo",
+    "hero_photo": "p01",
+    "photos": ["p01", "p04", "p03", "p02"],
+    "palette": { "brand": "#e2571c", "accent": "#c9a25a", "paper": "warm", "dark": false },
+    "fonts": { "display": null, "text": null },
+    "header": "auto",
+    "why": "A craft trade with a long local history suits an editorial serif on warm paper. The ember orange is taken from the logo and the brass from the rods in the photographs."
+  }
+}

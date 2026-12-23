@@ -50,6 +50,24 @@ const redesignPages = [
   "privacy",
 ];
 
+/**
+ * Prospect previews (the prospector skill) are static sites in a separate
+ * Vercel project. Any path this app does not own falls through to that
+ * project, which is what puts a preview at voltaradigital.com/<business>
+ * instead of on a vercel.app address.
+ *
+ * It is a `fallback` rewrite on purpose: Next.js only reaches it after every
+ * page, public file and dynamic route here has failed to match, so it can
+ * never shadow a real page. A path that exists in neither place gets the
+ * previews project's 404 page, which is styled to match this site's.
+ */
+const previewsOrigin =
+  process.env.PREVIEWS_ORIGIN ?? "https://voltara-previews.vercel.app";
+
+const previewFallback = [
+  { source: "/:path*", destination: `${previewsOrigin}/:path*` },
+];
+
 const nextConfig: NextConfig = {
   // Don't advertise the framework (minor info-leak hardening).
   poweredByHeader: false,
@@ -63,7 +81,9 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    if (!serveRedesign) return { beforeFiles: [], afterFiles: [], fallback: [] };
+    if (!serveRedesign) {
+      return { beforeFiles: [], afterFiles: [], fallback: previewFallback };
+    }
     return {
       // beforeFiles runs ahead of the filesystem and the app router, which is
       // what lets these take precedence over the existing pages of the same name.
@@ -86,7 +106,7 @@ const nextConfig: NextConfig = {
         { source: "/voltara.js", destination: "/v2/voltara.js" },
       ],
       afterFiles: [],
-      fallback: [],
+      fallback: previewFallback,
     };
   },
 };
