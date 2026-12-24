@@ -52,14 +52,23 @@ One-time setup of the previews repository and Vercel is in `references/hosting.m
 ## Job 1: the daily batch (no AI needed to find leads)
 
 ```
-node scripts/batch.mjs --target 300        # writes runs/<date>/leads.json, instantly.json, later.json
+node scripts/batch.mjs --target 300        # writes runs/<date>/leads.json, leads.csv, instantly.json, later.json
 ```
 
 Then load `runs/<date>/instantly.json` into the campaign named in
 `config.json` (`outreach.campaignName`) with Instantly's bulk add, skipping
 duplicates, and commit the state folder. Report the counts from the script's
-last line. `later.json` lists businesses with no website or no published
-email: keep it, it is the list for a text-message channel.
+last line.
+
+Two kinds of lead are kept: a worn website with an email printed on it (these
+are emailed), and no website on the Google listing (phone only: they go in the
+spreadsheet for a text or a call). Every lead carries its Google rating and
+review count where Google showed them, and an `opening` line built from fixed
+phrases about what was actually seen (references/outreach.md lists them).
+`leads.csv` is the spreadsheet: business, old website, new website, rating,
+reviews, what we noticed, the opening line, status. Each run also appends to
+`$PROSPECTOR_STATE/leads.csv`, the running sheet. `later.json` holds the rest
+(site refused the visit, or no email on it).
 
 Honest numbers (measured 24 December 2026, six searches): 529 businesses
 found in under four minutes; 192 had no website, 113 websites refused a plain
@@ -82,7 +91,8 @@ Every hour in sending hours: read unread replies in Instantly, and for each:
 Build and send, for a "yes":
 
 ```
-node scripts/brand.mjs --url <their website> --slug <slug>     # capture
+node scripts/brand.mjs --url <their website> --slug <slug>     # capture (worn website)
+node scripts/place.mjs --maps-url <listing> --slug <slug>      # capture (no website: from the Google listing)
 # design the site: read references/build.md, then write leads/<slug>/design/
 node scripts/build.mjs <slug>
 node scripts/shoot.mjs <slug>      # then LOOK at the screenshots, fix, rebuild
@@ -113,6 +123,8 @@ business and why. A late site is better than a wrong one.
 | `scripts/batch.mjs` | the day's leads |
 | `scripts/audit.mjs` | a fuller look at one website, in a browser, with screenshots |
 | `scripts/brand.mjs` | capture a business's brand and content |
+| `scripts/place.mjs` | capture a business with no website from its Google listing |
+| `scripts/bundle.mjs` | one built site as a single file that opens anywhere, for showing Billy |
 | `scripts/build.mjs` | design files -> hosted folder (fonts, colours, pictures, banner) |
 | `scripts/shoot.mjs`, `try.mjs`, `check.mjs` | look, press, gate |
 | `scripts/publish.mjs` | into the previews repository; `--remove` to take down |

@@ -10,22 +10,28 @@
 //   3. Drops anyone already seen (by website, phone or email) or on the do-not-contact list.
 //   4. Fetches each business's own website with plain HTTP (no browser): finds an email address the
 //      business publishes there, and scores how worn the site is from what the page itself shows.
-//   5. Keeps businesses with a worn site and a published email. Stops at --target.
+//   5. Keeps two kinds of lead. Stops when --target email leads are found.
+//        worn site    a dated website with an email address printed on it: can be emailed
+//        no website   no website on their Google listing: phone only, for a text or a call
 //
 // Output (under $PROSPECTOR_WORK/runs/<date>/):
-//   leads.json       every kept lead with the reasons for its score
-//   instantly.json   the same leads shaped for Instantly's "add leads in bulk"
-//   later.json       businesses with no website or no email (phone only), kept for a text-message channel
-// State (under $PROSPECTOR_STATE, default $PROSPECTOR_WORK/state): rotation.json, seen.jsonl, do-not-contact.txt
+//   leads.json       every kept lead with the reasons, Google rating and review count
+//   leads.csv        the same as a spreadsheet; also appended to $PROSPECTOR_STATE/leads.csv, the running sheet
+//   instantly.json   the email leads shaped for Instantly's "add leads in bulk", with the opening line
+//   later.json       everything else worth keeping (site refused the visit, no email on the site)
+// State (under $PROSPECTOR_STATE, default $PROSPECTOR_WORK/state): rotation.json, seen.jsonl, do-not-contact.txt, leads.csv
 //
 // It never sends anything. Loading instantly.json into a campaign is a separate, deliberate step.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { WORK, SKILL_DIR, curl, log, parseArgs, readJson, writeJson, exists, slugify, sleep } from './lib/common.mjs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { WORK, SKILL_DIR, UA, log, parseArgs, readJson, writeJson, exists, slugify, sleep } from './lib/common.mjs';
 import { searchThomson, BlockedError } from './lib/listings.mjs';
 import { openSession, searchGmaps, closeSession } from './lib/gmaps.mjs';
 import { classifyUrl, extractEmails, cleanEmails, pickContactEmail, siteDomain, findCopyrightYear } from './lib/audit-rules.mjs';
 
+const pexec = promisify(execFile);
 const args = parseArgs();
 if (args.help) { console.log((await fs.readFile(new URL(import.meta.url), 'utf8')).split('\n').slice(1, 22).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 const config = await readJson(path.join(SKILL_DIR, 'config.json'));
@@ -57,9 +63,17 @@ const trades = config.trades;
 const pairAt = (i) => ({ trade: trades[i % trades.length], town: towns[(i * 7 + Math.floor(i / trades.length)) % towns.length] });
 
 // ---- reading one website without a browser -----------------------------------
+// The address it ends at matters: a listing that says http:// often lands on https://, and the
+// email we send must not call a secure site insecure.
+const MARK = '\n@@prospector@@';
 const get = async (url) => {
-  const r = await curl(url, { timeout: 14, headers: { Accept: 'text/html,*/*;q=0.5', 'Accept-Language': 'en-GB,en;q=0.8' } });
-  return { status: r.status, html: String(r.body || '').slice(0, 600000), final: url, headers: r.headers || {} };
+  try {
+    const { stdout } = await pexec('curl', ['-sS', '-L', '--max-time', '14', '--max-filesize', '3000000', '-A', UA, '-H', 'Accept: text/html,*/*;q=0.5', '-H', 'Accept-Language: en-GB,en;q=0.8',
+      '-w', `${MARK}%{http_code} %{url_effective} %header{last-modified}`, url], { maxBuffer: 8e6 });
+    const i = stdout.lastIndexOf(MARK);
+    const [code, final, ...lm] = stdout.slice(i + MARK.length).split(' ');
+    return { status: Number(code) || 0, html: stdout.slice(0, i).slice(0, 600000), final: final || url, headers: { 'last-modified': lm.join(' ').trim() } };
+  } catch { return { status: 0, html: '', final: url, headers: {} }; }
 };
 const textOf = (html) => html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 function wornFrom(html, url, headers) {
@@ -82,11 +96,29 @@ function wornFrom(html, url, headers) {
   return { worn: Math.min(100, score), reasons };
 }
 const LTD = /\b(ltd|limited|llp|plc)\b\.?/i;
+
+// The first lines of the email: what we actually saw, in plain words. Every clause is a fact read
+// from their Google listing or their own website on the day, never a guess. The phrases are fixed
+// (references/outreach.md lists them) so approved wording is all that is ever sent.
+const SAID = [
+  [/^not built for phones$/, () => "isn't built for phones"],
+  [/^copyright says (\d{4})$/, (m) => `still shows a ${m[1]} copyright date`],
+  [/^last changed in (\d{4})$/, (m) => `has a home page that hasn't changed since ${m[1]}`],
+  [/^no secure connection$/, () => 'shows as "not secure" in the browser'],
+  [/^free .* address/, () => "is on a free site-builder address rather than your own domain"],
+  [/^(laid out with tables|markup from the 2000s|uses Flash or frames|made with an old site builder)$/, () => 'was built a long time ago and it shows'],
+];
+function openingFor(l) {
+  const stars = l.rating && l.reviews >= 3 && l.rating >= 4 ? `${l.rating} stars from ${l.reviews} Google reviews` : null;
+  if (l.type === 'no-website') return stars ? `${l.name} has ${stars}, and no website on the Google listing for people to click through to.` : `I looked up ${l.name} on Google and there's no website on the listing for people to click through to.`;
+  const said = []; for (const r of l.reasons) { for (const [re, say] of SAID) { const m = r.match(re); if (m) { const t = say(m); if (!said.includes(t)) said.push(t); break; } } }
+  const fault = said.slice(0, 2).join(' and ') || 'is overdue a refresh';
+  return stars ? `${l.name} has ${stars}, but the website ${fault}.` : `I had a look at the ${l.name} website. It ${fault}.`;
+}
 async function readSite(c) {
   const cls = classifyUrl(c.website);
   if (cls.kind !== 'site' && cls.kind !== 'free-builder') return { skip: cls.kind };
-  let home;
-  try { home = await get(cls.url); } catch { return { skip: 'unreachable' }; }
+  const home = await get(cls.url);
   if (!home.status || home.status >= 400 || home.html.length < 200) return { skip: 'unreachable' };
   const host = cls.host;
   let emails = cleanEmails(extractEmails(home.html), host);
@@ -104,11 +136,22 @@ async function readSite(c) {
   const email = pickContactEmail(emails, host);
   const w = cls.kind === 'free-builder' ? { worn: 70, reasons: [`free ${cls.label || 'site-builder'} address, not their own domain`] } : wornFrom(home.html, home.final || cls.url, home.headers);
   const title = (home.html.match(/<title[^>]*>([^<]{2,140})/i) || [])[1]?.trim() || null;
-  return { host, email, emails, ...w, pages, title, ltd: LTD.test(c.name || '') || /\b(registered in england|company (no|number|reg)|companies house)\b/i.test(textOf(home.html)) };
+  return { host, email, emails, ...w, pages, title, final: home.final, ltd: LTD.test(c.name || '') || /\b(registered in england|company (no|number|reg)|companies house)\b/i.test(textOf(home.html)) };
+}
+
+// One address per business: a name already taken, or one that is a page of the main site, gets its town added.
+const taken = new Set();
+function uniqueSlug(c, town, host) {
+  const used = (x) => !x || seen.has(`s:${x}`) || taken.has(x) || (config.hosting?.reservedSlugs || []).includes(x);
+  let slug = slugify(c.name);
+  if (used(slug)) slug = slugify(`${c.name} ${town}`);
+  if (used(slug)) slug = `${slug}-${String(c.phone?.e164 || host).replace(/\W/g, '').slice(-4)}`;
+  taken.add(slug); return slug;
 }
 
 // ---- the run ------------------------------------------------------------------
-const leads = []; const later = []; const stats = { searches: 0, found: 0, fresh: 0, checked: 0, noEmail: 0, fine: 0, unreachable: 0, sources: {} };
+const leads = []; const phoneLeads = []; const later = []; const stats = { searches: 0, found: 0, fresh: 0, checked: 0, noEmail: 0, fine: 0, unreachable: 0, sources: {} };
+const emailLeads = () => leads.length;
 let session = null; let mapsOff = !SOURCES.includes('gmaps');
 const started = Date.now();
 try {
@@ -131,6 +174,11 @@ try {
       catch (e) { if (e instanceof BlockedError) { stats.thomson_stopped = String(e.message).slice(0, 140); SOURCES.splice(SOURCES.indexOf('thomson'), 1); } }
     }
     stats.found += found.length;
+    // Google knows the rating; the directory often knows the website. Share both ways by phone number.
+    const stars = new Map();
+    for (const c of found) if (c.source === 'gmaps' && c.phone?.e164 && c.rating) stars.set(c.phone.e164, { rating: c.rating, reviews: c.reviews, maps_url: c.maps_url });
+    for (const c of found) { const g = c.phone?.e164 && stars.get(c.phone.e164); if (g && !c.rating) Object.assign(c, { rating: g.rating, reviews: g.reviews, maps_url: g.maps_url || c.maps_url }); }
+    const sitesByPhone = new Set(found.filter((c) => c.website && c.phone?.e164).map((c) => c.phone.e164));
     for (const c of found) stats.sources[c.source] = (stats.sources[c.source] || 0) + 1;
     // New to us, one per website.
     const fresh = []; const local = new Set();
@@ -147,7 +195,15 @@ try {
     await Promise.all(Array.from({ length: 8 }, async () => {
       while (idx < fresh.length) {
         const { c, host } = fresh[idx++];
-        if (!c.website) { later.push({ name: c.name, phone: c.phone?.e164 || null, town, trade: trade.trade, why: 'no website' }); await remember(keysOf(c, '', null), 'no-website'); continue; }
+        if (!c.website) {
+          // "No website" only counts when Google's own listing has none and the directory does not know of one either.
+          if (c.source === 'gmaps' && c.phone?.e164 && !sitesByPhone.has(c.phone.e164)) {
+            const l = { type: 'no-website', slug: uniqueSlug(c, town, ''), name: c.name, email: null, website: null, phone: c.phone.display, town, trade: trade.trade, worn: null, reasons: ['no website on their Google listing'], ltd: LTD.test(c.name || ''), rating: c.rating ?? null, reviews: c.reviews ?? null, maps_url: c.maps_url || null, source: c.source, found: day };
+            l.opening = openingFor(l); phoneLeads.push(l);
+            await remember([...keysOf(c, '', null), `s:${l.slug}`], 'no-website-lead');
+          } else { later.push({ name: c.name, phone: c.phone?.e164 || null, town, trade: trade.trade, why: 'no website listed' }); await remember(keysOf(c, '', null), 'no-website'); }
+          continue;
+        }
         const s = await readSite(c); stats.checked += 1;
         if (s.skip) { if (s.skip === 'unreachable') stats.unreachable += 1; later.push({ name: c.name, phone: c.phone?.e164 || null, town, trade: trade.trade, website: c.website, why: s.skip }); await remember(keysOf(c, host, null), s.skip); continue; }
         if (!s.email) { stats.noEmail += 1; later.push({ name: c.name, phone: c.phone?.e164 || null, town, trade: trade.trade, website: c.website, worn: s.worn, why: 'no email on the site' }); await remember(keysOf(c, host, null), 'no-email'); continue; }
@@ -155,12 +211,9 @@ try {
         if (s.worn < MIN_WORN) { stats.fine += 1; await remember(keysOf(c, host, s.email), 'site-fine'); continue; }
         if (seen.has(`e:${s.email}`)) continue;
         if (leads.length >= TARGET) return;
-        // One address per business: a name already taken, or one that is a page of the main site, gets its town added.
-        let slug = slugify(c.name);
-        if (!slug || seen.has(`s:${slug}`) || (config.hosting?.reservedSlugs || []).includes(slug)) slug = slugify(`${c.name} ${town}`);
-        if (seen.has(`s:${slug}`)) slug = `${slug}-${String(c.phone?.e164 || host).replace(/\W/g, '').slice(-4)}`;
-        leads.push({ slug, name: c.name, email: s.email, website: c.website, phone: c.phone?.display || null, town, trade: trade.trade, worn: s.worn, reasons: s.reasons, ltd: s.ltd, rating: c.rating ?? null, reviews: c.reviews ?? null, source: c.source, found: day });
-        await remember([...keysOf(c, host, s.email), `s:${slug}`], 'lead');
+        const l = { type: 'worn-site', slug: uniqueSlug(c, town, host), name: c.name, email: s.email, website: s.final || c.website, phone: c.phone?.display || null, town, trade: trade.trade, worn: s.worn, reasons: s.reasons, ltd: s.ltd, rating: c.rating ?? null, reviews: c.reviews ?? null, maps_url: c.maps_url || null, source: c.source, found: day };
+        l.opening = openingFor(l); leads.push(l);
+        await remember([...keysOf(c, host, s.email), `s:${l.slug}`], 'lead');
       }
     }));
     log(`batch: ${stats.searches} searches, ${leads.length}/${TARGET} leads (${trade.query} in ${town}: ${found.length} found, ${fresh.length} new)`);
@@ -172,11 +225,24 @@ try {
   if (!args.dry) await writeJson(rotFile, rot);
 }
 stats.minutes = Math.round((Date.now() - started) / 6000) / 10;
-stats.leads = leads.length; stats.ltd = leads.filter((l) => l.ltd).length;
+stats.leads = leads.length; stats.ltd = leads.filter((l) => l.ltd).length; stats.no_website = phoneLeads.length;
 const prior = (await exists(path.join(runDir, 'leads.json'))) ? (await readJson(path.join(runDir, 'leads.json'))).leads || [] : [];
-const all = [...prior, ...leads];
+const fresh = [...leads, ...phoneLeads];
+const all = [...prior, ...fresh];
 await writeJson(path.join(runDir, 'leads.json'), { day, stats, leads: all });
 await writeJson(path.join(runDir, 'later.json'), later);
-// Shaped for Instantly: one row a lead, the personal details as custom variables for the templates.
-await writeJson(path.join(runDir, 'instantly.json'), all.map((l) => ({ email: l.email, company_name: l.name, website: l.website, phone: l.phone || '', custom_variables: { town: l.town, trade: l.trade, slug: l.slug, previewUrl: `${config.hosting?.publicOrigin || 'https://voltaradigital.com'}/${l.slug}` } })));
+// Shaped for Instantly: one row a lead, what we saw as custom variables for the approved templates.
+const origin = config.hosting?.publicOrigin || 'https://voltaradigital.com';
+await writeJson(path.join(runDir, 'instantly.json'), all.filter((l) => l.email && (!config.outreach?.ltdOnly || l.ltd)).map((l) => ({ email: l.email, company_name: l.name, website: l.website, phone: l.phone || '',
+  custom_variables: { opening: l.opening, town: l.town, trade: l.trade, slug: l.slug, rating: l.rating ?? '', reviews: l.reviews ?? '', previewUrl: `${origin}/${l.slug}` } })));
+// The spreadsheet. One row a business; "New website" is where its site will be once it is built.
+const COLS = ['Business', 'Trade', 'Town', 'Kind of lead', 'Old website', 'New website', 'Site built', 'Email', 'Phone', 'Google rating', 'Google reviews', 'What we noticed', 'Opening line', 'Limited company', 'Google listing', 'Found', 'Status'];
+const cell = (v) => { const t = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const rowOf = (l) => [l.name, l.trade, l.town, l.type === 'no-website' ? 'No website' : 'Worn website', l.website || '', `${origin}/${l.slug}`, 'no', l.email || '', l.phone || '', l.rating ?? '', l.reviews ?? '', l.reasons.join('; '), l.opening, l.ltd ? 'yes' : '', l.maps_url || '', l.found, l.email ? 'ready to email' : 'phone only'].map(cell).join(',');
+await fs.writeFile(path.join(runDir, 'leads.csv'), `${COLS.join(',')}\n${all.map(rowOf).join('\n')}\n`);
+if (!args.dry && fresh.length) {
+  const sheet = path.join(STATE, 'leads.csv');
+  if (!(await exists(sheet))) await fs.writeFile(sheet, `${COLS.join(',')}\n`);
+  await fs.appendFile(sheet, `${fresh.map(rowOf).join('\n')}\n`);
+}
 console.log(JSON.stringify({ runDir, ...stats }, null, 1));

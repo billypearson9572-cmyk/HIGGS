@@ -10,8 +10,29 @@ channel (GoHighLevel) can be added later without changing the finder.
 When he approves, change this line to "Approved by Billy on <date>" and do not
 edit the templates afterwards without asking him again.
 
-Variables: `{{companyName}}`, `{{town}}`, `{{trade}}`, `{{previewUrl}}`
-(custom variables set by `batch.mjs` in `instantly.json`).
+Variables: `{{companyName}}`, `{{opening}}`, `{{town}}`, `{{trade}}`, `{{rating}}`,
+`{{reviews}}`, `{{previewUrl}}` (custom variables set by `batch.mjs` in `instantly.json`).
+
+## The opening line
+
+`{{opening}}` is written by `batch.mjs` for each business from what was read on
+the day: the rating and review count on their Google listing, and what is wrong
+with their website. It is assembled from fixed phrases only, so the approved
+wording is all that is ever sent:
+
+| What was measured | What the email says |
+|---|---|
+| rating 4.0 or more with 3 or more reviews | "<name> has <rating> stars from <n> Google reviews, but the website ..." |
+| no rating, or a low one | "I had a look at the <name> website. It ..." |
+| the page has no phone layout | "isn't built for phones" |
+| copyright year four or more years old | "still shows a <year> copyright date" |
+| home page file unchanged for four or more years | "has a home page that hasn't changed since <year>" |
+| the site ends on http, not https | 'shows as "not secure" in the browser' |
+| a free site-builder address | "is on a free site-builder address rather than your own domain" |
+| tables, 2000s markup, Flash, an old builder | "was built a long time ago and it shows" |
+| no website on the Google listing | "..., and no website on the Google listing for people to click through to." |
+
+At most two faults are named. A rating is never mentioned unless Google showed it.
 
 ## Template 1: the opener (day 0)
 
@@ -20,9 +41,9 @@ Subject: `{{companyName}} website`
 ```
 Hi,
 
-I've made a new website for {{companyName}}.
+{{opening}}
 
-It's built around your own logo, colours and photos. It works properly on a phone, with tap-to-call and a quote form.
+I've made a new website for {{companyName}}, built around your own logo, colours and photos.
 
 Reply "yes" and I'll send you the link. Nothing to pay to look at it.
 
@@ -37,12 +58,21 @@ so "I've made" is not yet true when the email is sent. Billy chose this
 wording. An opener that is true at the moment of sending, if he prefers it:
 
 ```
-I'd like to show you a new website for {{companyName}}.
+{{opening}}
 
-Built around your own logo, colours and photos, working properly on a phone, with tap-to-call and a quote form.
+I'd like to show you a new website for {{companyName}}, built around your own logo, colours and photos.
 
 Reply "yes" and you'll have the link within the hour. Nothing to pay to look at it.
 ```
+
+## Two kinds of lead
+
+- **Worn website, email printed on it.** These are the ones the campaign emails.
+- **No website on their Google listing.** They have a phone number and no
+  published email (a free search for one found none in a test of twelve), so
+  they are not emailed. They are in the spreadsheet as "phone only", for a text
+  or a call. When one says yes, `place.mjs` captures the listing (photos,
+  reviews, hours, rating) and the site is built from that.
 
 ## Template 2: follow-up (day 3, same thread)
 
