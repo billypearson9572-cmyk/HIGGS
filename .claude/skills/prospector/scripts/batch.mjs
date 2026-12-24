@@ -12,7 +12,8 @@
 //      business publishes there, and scores how worn the site is from what the page itself shows.
 //   5. Keeps two kinds of lead. Stops when --target email leads are found.
 //        worn site    a dated website with an email address printed on it: can be emailed
-//        no website   no website on their Google listing: phone only, for a text or a call
+//        no website   no website on their Google listing. A published email is looked for elsewhere
+//                     (lib/emails.mjs); where none is found the lead is phone only, for a text or a call
 //
 // Output (under $PROSPECTOR_WORK/runs/<date>/):
 //   leads.json       every kept lead with the reasons, Google rating and review count
@@ -29,6 +30,7 @@ import { promisify } from 'node:util';
 import { WORK, SKILL_DIR, UA, log, parseArgs, readJson, writeJson, exists, slugify, sleep } from './lib/common.mjs';
 import { searchThomson, BlockedError } from './lib/listings.mjs';
 import { openSession, searchGmaps, closeSession } from './lib/gmaps.mjs';
+import { findEmails } from './lib/emails.mjs';
 import { classifyUrl, extractEmails, cleanEmails, pickContactEmail, siteDomain, findCopyrightYear } from './lib/audit-rules.mjs';
 
 const pexec = promisify(execFile);
@@ -232,6 +234,12 @@ try {
   if (!args.dry) await writeJson(rotFile, rot);
 }
 stats.minutes = Math.round((Date.now() - started) / 6000) / 10;
+// A no-website business has no email on its Google listing, but some print one elsewhere. Look.
+if (phoneLeads.length && !args['no-email-lookup']) {
+  const e = await findEmails(phoneLeads, { cap: Number(args.lookups || 80) });
+  stats.email_lookups = e.looked; stats.no_website_with_email = e.found; if (e.stopped) stats.lookups_stopped = e.stopped;
+  if (!args.dry) for (const l of phoneLeads) if (l.email) await remember([`e:${l.email}`], 'no-website-lead');
+}
 stats.leads = leads.length; stats.ltd = leads.filter((l) => l.ltd).length; stats.no_website = phoneLeads.length;
 const prior = (await exists(path.join(runDir, 'leads.json'))) ? (await readJson(path.join(runDir, 'leads.json'))).leads || [] : [];
 const fresh = [...leads, ...phoneLeads];

@@ -131,6 +131,7 @@ business and why. A late site is better than a wrong one.
 | `scripts/audit.mjs` | a fuller look at one website, in a browser, with screenshots |
 | `scripts/brand.mjs` | capture a business's brand and content |
 | `scripts/place.mjs` | capture a business with no website from its Google listing |
+| `scripts/lib/emails.mjs` | find a published email for a no-website business (used by the batch) |
 | `scripts/bundle.mjs` | one built site as a single file that opens anywhere, for showing Billy |
 | `scripts/build.mjs` | design files -> hosted folder (fonts, colours, pictures, banner) |
 | `scripts/shoot.mjs`, `try.mjs`, `check.mjs` | look, press, gate |

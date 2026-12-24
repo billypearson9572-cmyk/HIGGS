@@ -68,11 +68,14 @@ Reply "yes" and you'll have the link within the hour. Nothing to pay to look at 
 ## Two kinds of lead
 
 - **Worn website, email printed on it.** These are the ones the campaign emails.
-- **No website on their Google listing.** They have a phone number and no
-  published email (a free search for one found none in a test of twelve), so
-  they are not emailed. They are in the spreadsheet as "phone only", for a text
-  or a call. When one says yes, `place.mjs` captures the listing (photos,
-  reviews, hours, rating) and the site is built from that.
+- **No website on their Google listing.** A Google listing never shows an email
+  (the one attached to it is the owner's login). `lib/emails.mjs` looks for one
+  printed elsewhere, such as a Facebook page or a trade-body listing, and
+  accepts it only when it sits beside the business's own phone number or has
+  the business's name in the address. Those are emailed like any other lead.
+  The rest are in the spreadsheet as "phone only", for a text or a call. When
+  one says yes, `place.mjs` captures the listing (photos, reviews, hours,
+  rating) and the site is built from that.
 
 ## Template 2: follow-up (day 3, same thread)
 
