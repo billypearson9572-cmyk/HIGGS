@@ -1,113 +1,148 @@
 # Outreach
 
-Everything here is a draft for Billy to read, edit and send himself.
+Channel today: email through Instantly (ten sending accounts, 30 a day each,
+300 a day). The lead rows carry a phone number as well, so a text-message
+channel (GoHighLevel) can be added later without changing the finder.
 
-## Voice
+## Status of the wording
 
-- Peer to peer. A good tradesperson is busy doing the work, which is exactly why
-  the website never got done. That is not a failing and the message must never
-  read as if it were.
-- Specific. The first line names something true that only applies to them.
-- Short. Under 90 words for the first email. Mix a couple of short sentences
-  with one longer one. Nobody scrolls a cold email.
-- Plain UK English. No em dashes, no exclamation marks, no "I hope this finds
-  you well", no "quick question", no agency words.
-- One ask, stated plainly.
-- No claims about results, rankings or revenue. The preview is the proof.
+**DRAFT. Not approved. Nothing below may be sent until Billy has approved it.**
+When he approves, change this line to "Approved by Billy on <date>" and do not
+edit the templates afterwards without asking him again.
 
-## Every email must have
+Variables: `{{companyName}}`, `{{town}}`, `{{trade}}`, `{{previewUrl}}`
+(custom variables set by `batch.mjs` in `instantly.json`).
 
-- A subject that is about them, not us. Lowercase is fine.
-- The preview link on its own line.
-- Who it is from: Billy Pearson, Voltara Digital, voltaradigital.com.
-- An opt-out line: "Not for you? Reply 'no thanks' and I'll take the page down
-  and won't email again."
-- Nothing attached.
+## Template 1: the opener (day 0)
 
-Save with the Gmail `create_draft` tool: `to` is the published business
-address, plain `body`, `includeSignature: true`. Record the draft's view link
-for the report.
-
-## Touch 1: the preview (day 0)
-
-Pattern, not a script. Rewrite it for each business.
+Subject: `{{companyName}} website`
 
 ```
-Subject: a website for <Business>
+Hi,
 
-Hi <first name if their listing gives one, otherwise "there">,
+I've made a new website for {{companyName}}.
 
-<One true, specific observation from qualifying. e.g. "Searched for a sweep in
-Otley this morning and you came up top on reviews, but the only place to find
-you is the Facebook page.">
+It's built around your own logo, colours and photos. It works properly on a phone, with tap-to-call and a quote form.
 
-So I built you a site. It's live here:
-<preview url>
-
-It's yours if you want it. It comes as part of a £300 a month plan that also
-answers your enquiries and texts back the calls you miss while you're on a job.
-No setup fee, no contract.
-
-Worth a look? Reply and I'll ring you whenever suits.
+Reply "yes" and I'll send you the link. Nothing to pay to look at it.
 
 Billy Pearson
-Voltara Digital · voltaradigital.com
+Voltara Digital, voltaradigital.com
 
-Not for you? Reply "no thanks" and I'll take the page down and won't email again.
+Not for you? Reply "no thanks" and I won't email again.
 ```
 
-## Touch 2: the nudge (day 3)
-
-Reply on the same thread. Two or three lines. Add one new thing, usually the
-detail they would care about most on the preview ("put your number as a
-tap-to-call button at the top, since most people looking for a locksmith are on
-their phone outside a door"). Same link. Same opt-out.
-
-## Touch 3: the close-out (day 8)
-
-Two lines. Say the page stays up until a named date about a week out, then it
-comes down, and that a reply either way is welcome. After that date, take it
-down and mark `closed-no-reply`. Do what the message said.
-
-## WhatsApp / text version
-
-Only for limited companies with a published business mobile, or anyone who has
-already replied. Under 50 words:
+A note on this wording, once: the site is built when they reply, not before,
+so "I've made" is not yet true when the email is sent. Billy chose this
+wording. An opener that is true at the moment of sending, if he prefers it:
 
 ```
-Hi, Billy from Voltara Digital. I built <Business> a website, it's live here:
-<preview url>
-Yours if you want it, part of a £300/mo plan that also handles your enquiries.
-Happy to ring if easier. Reply STOP and I'll leave you be.
+I'd like to show you a new website for {{companyName}}.
+
+Built around your own logo, colours and photos, working properly on a phone, with tap-to-call and a quote form.
+
+Reply "yes" and you'll have the link within the hour. Nothing to pay to look at it.
 ```
 
-## Call opener (30 seconds)
+## Template 2: follow-up (day 3, same thread)
 
 ```
-Hi, is that <name / the owner>? It's Billy from Voltara Digital, I'll be quick.
-I was looking for a <trade> in <town>, saw your reviews, and noticed
-<the observation>. So I've actually built you a website already. Can I text or
-email you the link so you can see it? No obligation, if you don't like it I'll
-take it down.
+Hi,
+
+Still happy to send over the new {{companyName}} website if you want to see it.
+
+Just reply "yes".
+
+Billy
 ```
 
-Then stop talking. If they say yes, the link goes by whichever route they pick,
-and that counts as them asking for it.
+## Template 3: last one (day 7, same thread)
 
-## Letter / drop-in note (sole traders)
+```
+Hi,
 
-Five lines on one side of a card: the observation, "I built you a website",
-the preview URL written short enough to type, the plan in one sentence, Billy's
-name and number. Give Billy the text; he prints or writes it.
+Last one from me. The offer of a new website for {{companyName}} stands if you ever want a look. Reply "yes" any time.
 
-## Replies
+Billy
+```
 
-When Billy pastes a reply, draft the response and update the tracker:
+## Template 4: the reply to a "yes" (sent once the site is live)
 
-- Interested: thank them, answer what they asked and nothing more, offer two
-  call slots or the booking link if `siteConfig.bookingUrl` is set.
-- Price question: £300 a month, no setup fee, no contract, site included. Don't
-  discount in a draft; that is Billy's call.
-- "How did you get my details": straight answer, the public listing it came from.
-- No: one line thanking them, confirm the page is coming down, take it down,
-  mark `do-not-contact`.
+```
+Here it is:
+
+{{previewUrl}}
+
+Open it on your phone too. Everything on it came from your current site, so if anything is wrong or out of date, tell me and I'll change it today.
+
+If you want it as your real website, it's £300 a month. No setup fee, no contract, and you keep your domain. That also gets you an AI receptionist that answers enquiries day and night, and a text back to every call you miss.
+
+Reply "live" and I'll get it moving, or tell me what you'd change first.
+
+Billy Pearson
+Voltara Digital
+```
+
+## Reading replies
+
+| They say | Meaning | Action |
+|---|---|---|
+| yes / yeah / go on then / send it / ok / sure / interested / please do | yes | build, publish, Template 4 |
+| live / let's do it / how do I pay / I want it | claim | tell Billy at once; do not reply |
+| no / no thanks / not interested / stop / remove / unsubscribe / take me off | no | blocklist, do-not-contact, take any preview down; no reply |
+| auto-reply, out of office | nothing | leave |
+| anything else: a question, a price query, "who are you", a complaint | unsure | draft an answer, leave it unsent for Billy |
+
+When in doubt it is "unsure". A wrong automatic reply costs more than a slow one.
+
+## The Instantly campaign
+
+One campaign, named as in `config.json`. Text only, no tracking pixels or
+link tracking in the opener (there is no link in it, which also helps it
+land). Three steps: Template 1, then 2 after 3 days, then 3 after 4 more.
+Stop on reply. Monday to Friday, 09:00 to 17:00 UK time. Daily limit 300.
+All ten sending accounts. Model the settings on the existing draft campaign
+"Voltara — Garages free website".
+
+The campaign is created paused. Billy turns it on.
+
+## The two scheduled jobs (created only when Billy says so)
+
+**Daily batch**, weekdays 07:40 UK time, fresh session:
+
+> Run the prospector's daily batch: set up the session as SKILL.md says, run
+> `node scripts/batch.mjs --target 300`, add `runs/<date>/instantly.json` to
+> the Instantly campaign named in config.json skipping duplicates, commit and
+> push the previews repository's state folder, and report the counts. Send
+> nothing yourself and do not change the campaign's settings.
+
+**Reply handler**, hourly from 09:00 to 18:00 UK time on weekdays, fresh session:
+
+> Check the prospector's replies: follow "Job 2" in SKILL.md and "Reading
+> replies" in references/outreach.md. Build and send for each clear yes using
+> Template 4 exactly. Handle each no. Leave anything unsure as a draft for
+> Billy and list those at the end. If the wording in outreach.md is not marked
+> approved, send nothing and say so.
+
+## What it costs to run
+
+- Finding, checking and loading 300 leads: scripts. No AI beyond the few
+  thousand tokens of the session that runs them.
+- Each "yes": one site designed and built. An estimate from the two example
+  sites, not a measurement: about 15,000 tokens written (the page, its styles,
+  one round of fixes), about 50,000 read fresh (their site's text, the
+  screenshots, these guides) and a few hundred thousand of cheap cached
+  re-reading across the steps. Ten to fifteen sites a day is therefore in the
+  low millions of tokens a day, nearly all of it cached reading. Record the
+  real figure from the first week here.
+
+## The law, briefly (not legal advice)
+
+UK rules (PECR) allow marketing email to limited companies and LLPs without
+prior consent, provided the sender is identified and there is a working
+opt-out. Sole traders and ordinary partnerships count as individuals, who
+need to have agreed first. `batch.mjs` marks each lead `ltd: true/false`
+from the name and the site; `config.json` has `outreach.ltdOnly` to send to
+limited companies only. In the first test half the leads were limited
+companies. Every email carries who it is from and an opt-out, and opt-outs
+are honoured within the hour.

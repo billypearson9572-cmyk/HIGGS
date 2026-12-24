@@ -1,0 +1,17 @@
+/* Voltara's layer on top of a preview. Deliberately plain and unlike the site beneath it. */
+.vd-banner{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:center;justify-content:space-between;margin:0;padding:.5rem clamp(1rem,3vw,2rem);font:400 13px/1.35 ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif;color:#e8ecf5;background:#070b16;border-bottom:2px solid #8ae04b}
+.vd-banner p{margin:0}.vd-banner a{color:#fff}.vd-banner strong{color:#8ae04b;font-weight:700}
+.vd-banner__actions{display:flex;gap:1rem;align-items:center}
+.vd-banner__btn{padding:.35rem .7rem;font:700 13px/1.2 inherit;font-family:inherit;color:#070b16;background:#8ae04b;border:0;border-radius:2px;cursor:pointer}
+.vd-banner__remove{font-size:12px;opacity:.75}
+@media (max-width:40em){.vd-banner__remove{display:none}.vd-banner{font-size:12px}}
+.vd-panel{width:min(34rem,calc(100vw - 2rem));padding:0;font:400 16px/1.5 ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif;color:#e8ecf5;background:#070b16;border:2px solid #8ae04b;border-radius:2px}
+.vd-panel::backdrop{background:rgb(4 6 14 / .72)}
+.vd-panel__in{padding:1.5rem clamp(1.25rem,4vw,2rem) 1.75rem}
+.vd-panel h2{margin:0 0 .5rem;font:700 1.6rem/1.1 inherit;font-family:inherit;color:#fff;letter-spacing:-.01em}
+.vd-panel p{margin:.6rem 0}.vd-panel ul{margin:.75rem 0;padding-left:1.1rem}.vd-panel li{margin:.25rem 0}
+.vd-panel a{color:#8ae04b}
+.vd-panel__price{font-weight:700;color:#8ae04b}
+.vd-panel__go{display:inline-block;margin-top:.5rem;padding:.75rem 1.1rem;font-weight:700;color:#070b16 !important;text-decoration:none;background:#8ae04b;border-radius:2px}
+.vd-panel__close{float:right;margin:-.25rem -.25rem 0 1rem;padding:.3rem .6rem;font:600 13px inherit;font-family:inherit;color:#e8ecf5;background:none;border:1px solid #3a4258;border-radius:2px;cursor:pointer}
+.vd-panel__note{padding:.7rem .9rem;color:#070b16;background:#8ae04b;font-weight:600}

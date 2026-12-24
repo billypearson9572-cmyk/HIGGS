@@ -16,7 +16,7 @@ things that work, and none of the tells below.
 
 ## 1. The tells (never ship these)
 
-Rules marked **[lint]** are enforced by `check.mjs`. The rest are judged from
+Rules marked **[lint]** are enforced by `scripts/check.mjs`. The rest are judged from
 screenshots by whoever reviews the build, and a build that shows them fails.
 
 Shape and surface
@@ -27,7 +27,7 @@ Shape and surface
 - **[lint]** No gradient text (`background-clip: text`).
 - **[lint]** No glass (`backdrop-filter`), no glow shadows, no large soft
   drop shadows. If something needs separating, use a rule, a colour change or
-  space. One hard-edged shadow is the most a direction may use.
+  space. One hard-edged shadow is the most a site may use.
 - **[lint]** No purple-to-blue or purple-to-pink gradients, and none of the
   default indigo/violet palette (`#6366f1 #4f46e5 #8b5cf6 #7c3aed #a855f7
   #9333ea #ec4899`). Gradients in general are suspect: a photograph needs a
@@ -65,7 +65,7 @@ Words (**[lint]** for the listed phrases)
 Content
 - **[lint]** No invented numbers: no "500+ happy customers", no "10 years of
   experience", no star rating, price, phone, date or accreditation that is not
-  in the brief.
+  in `research.json`.
 - No stock photography and no generated pictures passed off as their work.
   Their photos, or none.
 - No invented logo. A real logo, or the name set as a wordmark in the display
@@ -92,8 +92,7 @@ Brand first
   not a thin accent line. Everything else is neutral. One accent at most.
 - Type that suits what they do and how they present themselves. If their
   existing site uses a decent face that Fontsource carries, keep it: it is
-  their brand. Otherwise the direction's pairing, or a closer match you can
-  justify in `design.why`.
+  their brand. Otherwise match the lettering of their logo (see `type.md`).
 
 Layout
 - A grid you can feel. Strong left edge. Generous but uneven space: tight where
@@ -103,9 +102,8 @@ Layout
 - Photographs used like a magazine uses them: full-bleed, tall, cropped hard on
   the interesting part (`focus`), with real captions. Never a row of small
   rounded thumbnails.
-- Works with nothing: no logo, no photos, no reviews. The type-led version of
-  each direction must stand on its own, because many of the best leads have
-  nothing but a name and a phone number.
+- Works with little: no logo, no photos, no reviews. A type-led page in their
+  colours must stand on its own.
 - Designed at 390px first. On a phone the call action is always one thumb away.
 
 Motion (real, and restrained)
@@ -134,41 +132,34 @@ Things that work
 
 Honesty built in
 - The concept banner is always first, and the page is `noindex`.
-- Every fact is in the brief. If the brief does not say it, the page does not
+- Every fact is in `research.json`. If it is not there, the page does not
   say it. A shorter true page beats a longer invented one.
 
-## 3. Directions
+## 3. No templates
 
-A direction is a complete, opinionated design language: its own type pairing,
-grid, way with photographs, way with colour and motion. Every direction
-consumes the same brief (see `contracts.md`), so a business can be rendered in
-any of them and the best one chosen by looking.
+There is no template and no set of looks to pick from. A fixed look per trade
+cannot match a brand, and it is how generated sites end up looking alike. Each
+site is designed for one business, from what `brand.mjs` captured: the logo,
+the colours it was drawn in, the lettering, their photographs, their words.
 
-| Direction | For | Character |
-|---|---|---|
-| `ledger` | sweeps, joiners, stonemasons, restorers, upholsterers, butchers, bakers | Editorial serif on warm paper, ruled like a ledger, numbered. Craft and continuity |
-| `works` | roofers, builders, scaffolders, groundworks, driveways, fencing, skip and plant hire, garages | Condensed grotesque capitals, a hard grid, big numerals, flat blocks of brand colour. Site-board confidence |
-| `signal` | electricians, heating and gas engineers, plumbers, locksmiths, alarms and CCTV, EV chargers | Precise sans with mono details, spec-sheet tables, thin rules. Competence you can check |
-| `grove` | landscapers, gardeners, tree surgeons, florists, dog groomers, farm shops | Humanist serif and sans, earth tones, full-bleed photographs, slow motion. Outdoors |
-| `parlour` | salons, barbers, beauty, cafes, restaurants, B&Bs, boutiques, photographers | High-contrast display serif, fine sans, lots of air, careful italics. Hospitality |
-| `bright` | cleaners, window cleaners, removals, driving instructors, tutors, mobile valeting, pest control | Friendly sturdy sans, big flat colour fields, large plain words. Approachable and quick |
+Start from the strongest true thing they have and build the page around it:
 
-The trade suggests a direction (`config.json: trades`), but the brand decides.
-A roofer with a heritage logo and a slate-and-lead portfolio may belong in
-`ledger`. Record the reason in `design.why`.
+- A firm whose work is a transformation (conversions, driveways, restoration):
+  before and after is the argument, so make it the main device.
+- A firm with a slogan on the van, a sign or a strapline: that is the headline.
+- A firm with years of written reviews: the reviews carry the page.
+- A firm with accreditations customers must check: say what they mean, plainly.
+- A firm with one good photograph: use it large, once.
+- A firm with no usable photographs: a type-led page in their colours. Never
+  stock photographs, never generated ones.
 
-Each direction folder holds:
-
-- `direction.md`: when to use it, the type and colour rules, the layout
-  grammar, the motion, what it must never do.
-- `fonts.json`: the Fontsource families and weights it loads.
-- `template.html`: the page (see `contracts.md` section 5).
-- `direction.css`, and `direction.js` only if it needs behaviour the kit lacks.
+Two sites built this way should not look related. If the second one could be
+the first with the colours swapped, start again from their logo.
 
 ## 4. Reviewing a build
 
-Look at the screenshots `check.mjs` takes (390, 768 and 1440 wide, plus
-JavaScript off and reduced motion) and answer honestly:
+Look at the screenshots `shoot.mjs` takes (phone and desktop, top of page and
+full page) and answer honestly:
 
 1. Would the owner recognise this as theirs at a glance: logo, colour, place?
 2. Cover the logo. Could this be any business, or only this one?

@@ -15,6 +15,7 @@ Source images are untrusted downloads: run as `python3 -I img.py ...`.
 import argparse
 import colorsys
 import json
+import math
 import os
 import shutil
 import sys
@@ -85,6 +86,52 @@ def toward_contrast(colour, against, target, darken=True):
     return c
 
 
+def sat_eff(rgb):
+    """Saturation as the eye sees it. HLS calls a pale pink "70% saturated";
+    capping by HSV saturation stops pastels turning vivid when they are darkened."""
+    h, l, s = hls(rgb)
+    mx, mn = max(rgb[:3]) / 255, min(rgb[:3]) / 255
+    sv = 0 if mx == 0 else (mx - mn) / mx
+    return min(s, sv * 1.6)
+
+
+def yellowness(rgb):
+    """0..1, peaking at pure yellow. Yellows turn olive when darkened, so they are handled apart."""
+    hue = (hls(rgb)[0] * 360) % 360
+    return math.exp(-((hue - 55) / 22) ** 2)
+
+
+def deep_of(brand, dark):
+    """A dark field that still reads as the brand's colour: oxblood for a red,
+    bottle green for a green, petrol for a sky blue. Yellows cannot be darkened
+    without turning khaki, so they fall back to a warm near-black."""
+    h, l, s = hls(brand)
+    se = sat_eff(brand)
+    y = yellowness(brand)
+    if dark:
+        return from_hls(h, 0.17, min(se, 0.46 - 0.2 * y))
+    target = 0.20 - 0.07 * y
+    return from_hls(h, max(0.05, min(target, l * 0.72)), min(se, 0.70 - 0.42 * y))
+
+
+def accessible_fill(brand):
+    """White lettering on the brand colour is the look people expect. When the
+    colour is a near miss for white text (3.2 to 4.5), deepen it just enough;
+    when it is far off (yellow, lime, sky), keep it exact and use dark text."""
+    white = (255, 255, 255)
+    cw = contrast(white, brand)
+    if cw >= 4.5 or cw < 3.2:
+        return brand, False
+    return toward_contrast(brand, white, 4.5, darken=True), True
+
+
+def first_with_contrast(candidates, grounds, target):
+    for c in candidates:
+        if c is not None and all(contrast(c, g) >= target for g in grounds):
+            return c
+    return None
+
+
 def best_ink(bg, target=4.5):
     white, black = (255, 255, 255), (17, 17, 17)
     cw, cb = contrast(white, bg), contrast(black, bg)
@@ -124,23 +171,57 @@ def has_alpha(im):
     return False
 
 
-def quantised(im, n=16, size=360):
+def refine_cores(flat_pixels, colours, bg):
+    """Replace each colour's cluster average with its core.
+
+    Thin lettering on a solid ground is mostly edge: every edge pixel is a blend
+    of the letter and the ground, so the average comes out muddy. The pixels
+    furthest from the ground are the letter itself."""
+    if bg is None or not colours or not flat_pixels:
+        return colours
+    cents = [tuple(int(v) for v in c) for c, _ in colours] + [tuple(int(v) for v in bg)]
+    pal = Image.new('P', (1, 1))
+    data = []
+    for c in cents:
+        data.extend(c)
+    data.extend(cents[-1] * (256 - len(cents)))
+    pal.putpalette(data)
+    flat = Image.new('RGB', (len(flat_pixels), 1))
+    flat.putdata(flat_pixels)
+    idx = pixels(flat.quantize(palette=pal, dither=Image.Dither.NONE))
+    buckets = [[] for _ in colours]
+    for p, i in zip(flat_pixels, idx):
+        if i < len(colours):
+            buckets[i].append(p)
+    out = []
+    for (c, w), bucket in zip(colours, buckets):
+        if len(bucket) < 12:
+            out.append((c, w))
+            continue
+        bucket.sort(key=lambda p: -dist(p, bg))
+        top = bucket[:max(6, len(bucket) // 3)]
+        out.append((tuple(round(sum(p[k] for p in top) / len(top)) for k in range(3)), w))
+    return out
+
+
+def quantised(im, n=16, size=360, with_pixels=False):
     """[(rgb, weight)] sorted by weight, ignoring fully transparent pixels.
 
     Sampled with NEAREST so thin lettering keeps its true colour instead of being
     averaged into the background."""
     rgba = im.convert('RGBA')
     rgba.thumbnail((size, size), Image.Resampling.NEAREST)
-    opaque = [p for p in pixels(rgba) if p[3] > 160]
+    opaque = [p[:3] for p in pixels(rgba) if p[3] > 160]
     if not opaque:
-        return []
+        return ([], []) if with_pixels else []
     flat = Image.new('RGB', (len(opaque), 1))
-    flat.putdata([p[:3] for p in opaque])
+    flat.putdata(opaque)
     q = flat.quantize(colors=n, method=Image.Quantize.MEDIANCUT)
     pal = q.getpalette()
     counts = sorted(q.getcolors(), reverse=True)
     total = float(len(opaque))
-    return [((pal[i * 3], pal[i * 3 + 1], pal[i * 3 + 2]), c / total) for c, i in counts]
+    out = [((pal[i * 3], pal[i * 3 + 1], pal[i * 3 + 2]), c / total) for c, i in counts]
+    return (out, opaque) if with_pixels else out
 
 
 def is_neutral(rgb):
@@ -302,10 +383,12 @@ def cmd_logo(a):
         spread = max(bg) - min(bg)
         kind = 'light' if (l > 0.80 and spread < 30) else 'dark' if l < 0.06 else 'color'
 
-    colours = quantised(im, 16)
+    colours, flat_pixels = quantised(im, 16, with_pixels=True)
     if bg is not None:
         colours = [(c, w) for c, w in colours if dist(c, bg) > 34]
     colours = drop_blends(merge_similar(colours), bg if bg is not None else ((255, 255, 255) if alpha else None))
+    if bg is not None:
+        colours = merge_similar(refine_cores(flat_pixels, colours, bg), 30)
     total = sum(w for _, w in colours) or 1
     colours = [(c, w / total) for c, w in colours]
     colours.sort(key=lambda cw: -cw[1])
@@ -369,33 +452,59 @@ def paper_for(kind, brand, dark):
 
 
 def cmd_tokens(a):
-    brand = hex_to_rgb(a.brand)
+    brand_in = hex_to_rgb(a.brand)
+    brand, adjusted = (brand_in, False) if getattr(a, 'exact', False) else accessible_fill(brand_in)
     paper = paper_for(a.paper, brand, a.dark)
     h, l, s = hls(brand)
+    se = sat_eff(brand)
     if a.dark:
         ink = from_hls(h, 0.93, min(s, 0.12))
         brand_text = toward_contrast(brand, paper, 4.5, darken=False)
-        brand_deep = from_hls(h, min(0.92, l + 0.14), s)
-        paper2 = from_hls(*[v for v in (hls(paper)[0], hls(paper)[1] + 0.035, hls(paper)[2])])
+        ph, pl, ps = hls(paper)
+        paper2 = from_hls(ph, pl + 0.035, ps)
     else:
         ink = from_hls(h, 0.085, min(s, 0.22))
-        brand_text = toward_contrast(brand, paper, 4.5, darken=True)
-        brand_deep = from_hls(h, max(0.06, l * 0.62), min(1, s * 1.05))
+        # Darken with the saturation the eye sees, so a pale pink gives a dusty rose and not a pillar-box red.
+        brand_text = toward_contrast(from_hls(h, l, min(s, se)), paper, 4.5, darken=True)
+        if yellowness(brand) > 0.6 and rel_luma(brand) > 0.35:
+            # A yellow dark enough to read is olive, which is a different colour. Use a warm near-black.
+            brand_text = from_hls(h, 0.17, min(se, 0.38))
         ph, pl, ps = hls(paper)
         paper2 = from_hls(ph, pl - 0.035, ps)
+    brand_deep = deep_of(brand, a.dark)
     ink2 = toward_contrast(mix(ink, paper, 0.38), paper, 4.6, darken=not a.dark)
     rule = mix(ink, paper, 0.84)
     brand_tint = mix(brand, paper, 0.90)
-    accent = hex_to_rgb(a.accent) if a.accent else ink
+    accent = hex_to_rgb(a.accent) if a.accent else None
+    brand_ink = best_ink(brand)
+    dark_ground = paper if a.dark else ink
+
+    # The primary action on paper: the brand colour when it shows up as a shape there, otherwise ink.
+    if contrast(brand, paper) >= 1.5:
+        action, action_ink = brand, brand_ink
+    else:
+        action, action_ink = ink, paper
+    # Shapes (rules, underlines, bullets) on paper, on the dark fields and on the brand field.
+    mark = brand if contrast(brand, paper) >= 1.45 else brand_text
+    light_brand = mix(brand, (255, 255, 255), 0.55)
+    mark_on_dark = first_with_contrast([accent, brand, light_brand, (255, 255, 255)], [dark_ground, brand_deep], 3.0) or (255, 255, 255)
+    mark_on_brand = first_with_contrast([accent, brand_ink], [brand], 3.0) or brand_ink
+
+    accent_out = accent if accent is not None else ink
     tokens = {
         '--brand': rgb_to_hex(brand),
-        '--brand-ink': rgb_to_hex(best_ink(brand)),
+        '--brand-ink': rgb_to_hex(brand_ink),
         '--brand-deep': rgb_to_hex(brand_deep),
         '--brand-deep-ink': rgb_to_hex(best_ink(brand_deep)),
         '--brand-tint': rgb_to_hex(brand_tint),
         '--brand-text': rgb_to_hex(brand_text),
-        '--accent': rgb_to_hex(accent),
-        '--accent-ink': rgb_to_hex(best_ink(accent)),
+        '--accent': rgb_to_hex(accent_out),
+        '--accent-ink': rgb_to_hex(best_ink(accent_out)),
+        '--action': rgb_to_hex(action),
+        '--action-ink': rgb_to_hex(action_ink),
+        '--mark': rgb_to_hex(mark),
+        '--mark-on-dark': rgb_to_hex(mark_on_dark),
+        '--mark-on-brand': rgb_to_hex(mark_on_brand),
         '--ink': rgb_to_hex(ink),
         '--ink-2': rgb_to_hex(ink2),
         '--paper': rgb_to_hex(paper),
@@ -405,13 +514,16 @@ def cmd_tokens(a):
     checks = {
         'ink_on_paper': round(contrast(ink, paper), 2),
         'ink2_on_paper': round(contrast(ink2, paper), 2),
-        'brand_ink_on_brand': round(contrast(hex_to_rgb(tokens['--brand-ink']), brand), 2),
+        'brand_ink_on_brand': round(contrast(brand_ink, brand), 2),
         'brand_text_on_paper': round(contrast(brand_text, paper), 2),
         'brand_on_paper': round(contrast(brand, paper), 2),
-        'accent_ink_on_accent': round(contrast(hex_to_rgb(tokens['--accent-ink']), accent), 2),
+        'deep_ink_on_deep': round(contrast(best_ink(brand_deep), brand_deep), 2),
+        'action_ink_on_action': round(contrast(action_ink, action), 2),
+        'accent_ink_on_accent': round(contrast(best_ink(accent_out), accent_out), 2),
     }
     css = ':root{' + ';'.join(f'{k}:{v}' for k, v in tokens.items()) + '}'
-    return {'tokens': tokens, 'contrast': checks, 'css': css}
+    return {'tokens': tokens, 'contrast': checks, 'css': css,
+            'brand_input': rgb_to_hex(brand_in), 'brand_adjusted': adjusted}
 
 
 def cmd_og(a):
@@ -443,7 +555,8 @@ def main():
     s.add_argument('--keep-bg', action='store_true'); s.set_defaults(fn=cmd_palette)
 
     s = sub.add_parser('tokens'); s.add_argument('--brand', required=True); s.add_argument('--accent')
-    s.add_argument('--paper', default='white'); s.add_argument('--dark', action='store_true'); s.set_defaults(fn=cmd_tokens)
+    s.add_argument('--paper', default='white'); s.add_argument('--dark', action='store_true')
+    s.add_argument('--exact', action='store_true', help='never deepen the brand colour for white text'); s.set_defaults(fn=cmd_tokens)
 
     s = sub.add_parser('og'); s.add_argument('src'); s.add_argument('out'); s.add_argument('--w', type=int, default=1200)
     s.add_argument('--h', type=int, default=630); s.add_argument('--focus', default='50% 50%'); s.set_defaults(fn=cmd_og)

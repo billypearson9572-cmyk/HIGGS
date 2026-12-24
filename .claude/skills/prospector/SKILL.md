@@ -1,119 +1,121 @@
 ---
 name: prospector
-description: Voltara Digital's client-getting system. Finds local businesses with no website (or one that is broken, dated or unusable on a phone), builds each one a bespoke preview site, deploys it, drafts the outreach that carries the preview link, and keeps the tracker. Use when Billy says "run the prospector", "find me leads", "build preview sites", "who should I pitch today", names a trade and a town to prospect, asks for follow-ups on earlier pitches, or wants a claimed preview taken live or taken down.
+description: Voltara Digital's client-getting system. Finds UK trades with a worn-out website for free, emails 300 a day through Instantly offering a new site, and when one replies yes it captures their brand, designs and builds a site from it, publishes it at voltaradigital.com/<business> and replies with the link. Use when Billy says "run the prospector", "find me leads", "build a site for <business>", "run today's batch", "check the replies", asks for a preview to be taken down, or wants a claimed site handed over.
 ---
 
 # Voltara Prospector
 
-Public listings in, growth-plan clients out. One run takes a trade and a town,
-finds the businesses losing customers because of their web presence, builds each
-a real preview site, and hands Billy a ranked pitch list with every message
-already written.
+Worn-out trade websites in, growth-plan clients out.
 
-The pitch is never "do you want a website". It is "I built you one, here it is".
-The preview is the proof, and the offer behind it is the growth plan in
-`references/offer.md`.
-
-## Three rules that do not bend
-
-1. **Nothing is ever sent.** Emails are saved as Gmail drafts. WhatsApp, text
-   and call scripts are written out for Billy to send himself. He reads the
-   final wording and approves before anything leaves, every time. Never call a
-   send tool, never add leads to a live Instantly campaign, never activate one.
-2. **Nothing is invented about a real business.** Every fact on a preview comes
-   from a public listing you actually read this run. No made-up reviews,
-   testimonials, prices, accreditations, staff names, "est. 1998", awards or
-   guarantees. If you don't know it, the section doesn't exist.
-3. **Every preview is labelled and removable.** It carries the concept banner,
-   is `noindex`, and comes down the same day anyone asks.
-
-## Modes
-
-| Billy says | Do |
-|---|---|
-| "run the prospector for roofers in Leeds" / "run my day" | Full run, steps 1 to 7 |
-| "just find leads" | Steps 1 to 3, stop at the ranked list |
-| "follow-ups" | Step 8 |
-| "X claimed their site" / "take X live" | `references/deploy.md`, go-live section |
-| "take X down" | `references/deploy.md`, takedown section. Do it first, talk after |
-
-If the trade or the town is missing, ask once, both in one question. Default
-batch is **5 previews per run**. Quality beats volume here: one site that looks
-made for them out-converts twenty that look stamped out. Go above 10 only when
-Billy asks for a number.
-
-## The run
-
-### 1. Load the tracker
-Follow `references/tracker.md`. Read the tracker before anything else so nobody
-already in it is researched, built or pitched twice.
-
-### 2. Find
-Follow `references/leads.md`. Pull candidates for the trade and town, then
-qualify each one by actually looking at its web presence. A lead is only a lead
-if you can say in one sentence why its current presence is costing it customers.
-
-### 3. Rank and confirm
-Score with the rubric in `references/leads.md`. Show Billy the ranked shortlist
-as a tight table: business, why they need this, score, contact route. Then carry
-straight on to building the top 5 unless he asked for leads only.
-
-### 4. Build
-Follow `references/site-build.md`. Start each site from
-`assets/preview-template/index.html`, then redesign it for that business:
-palette, type, hero, section order and copy. Work in the scratchpad at
-`previews/<slug>/index.html`, never in the repository (it is public, and lead
-data does not belong in it).
-
-Before a preview may be deployed it must pass:
-
-```bash
-python3 .claude/skills/prospector/scripts/check_preview.py <path>/previews/<slug>/index.html
+```
+find (free, no AI)         batch.mjs     Google Maps + Thomson Local, 36 trades x ~190 UK towns
+  -> email (Instantly)     300 a day, templates Billy approved once
+     -> they reply "yes"   the only point where AI is spent
+        -> brand.mjs       their logo, colours, lettering, photos and words, off their current site
+        -> design          one site, designed for that business (references/build.md)
+        -> build / try / check / publish
+        -> reply           "here it is: voltaradigital.com/<business>"
+           -> they claim   growth plan, £300 a month (references/offer.md)
 ```
 
-Then open it in the pre-installed Chromium at 390px and 1280px wide and look at
-the screenshots. Fix anything you would be embarrassed to send.
+## Rules that do not bend
 
-### 5. Deploy
-Follow `references/deploy.md`. One Vercel project per business, named
-`<slug>-preview`. Fetch the live URL and confirm it returns the page before the
-URL goes into any message.
+1. **Only approved wording is sent.** The opener, the follow-ups and the "here
+   is your site" reply are in `references/outreach.md`. Billy approved them
+   once; they go out with the business's details filled in and nothing else
+   changed. Any reply that is not one of those templates (a question, a
+   complaint, a price query) is drafted and left for Billy. Never improvise a
+   send.
+2. **Nothing is invented about a real business.** Every fact, number, review
+   and photograph on a site was captured from that business by `brand.mjs`.
+   `check.mjs` enforces it and a site that fails is not published.
+3. **Every preview is labelled and removable.** Concept banner first, kept out
+   of search engines, a take-down link on the page. "No", "stop", "remove" or
+   "unsubscribe" in any reply: take the preview down, add them to
+   `state/do-not-contact.txt` and Instantly's blocklist, the same hour.
+4. **No templates.** Each site is designed from its brand (`references/design.md`,
+   `references/type.md`). Two sites should not look related.
+5. **No lead data in this repository.** It is public. Leads, captures and built
+   sites live under `$PROSPECTOR_WORK` and in the private previews repository.
 
-### 6. Write the outreach
-Follow `references/outreach.md`. For each lead: one email saved as a Gmail
-draft where email is allowed, plus a WhatsApp/text version and a 30-second call
-opener. Each carries that business's preview link.
+## Setting up a session
 
-### 7. Record and report
-Update the tracker (`references/tracker.md`), then give Billy the pitch report
-in chat:
+```
+export PROSPECTOR_WORK=/tmp/voltara-prospector        # scratch space
+export PROSPECTOR_PREVIEWS=<checkout of the private voltara-previews repo>
+export PROSPECTOR_STATE=$PROSPECTOR_PREVIEWS/state    # rotation, seen list, do-not-contact, tracker
+cd .claude/skills/prospector
+```
 
-- Ranked list: business, one-line reason, preview URL, best contact route
-- Where each draft is (Gmail draft link) and the WhatsApp/call text inline
-- Anything skipped and why (already pitched, no contact route, sole trader with
-  no lawful email route, site turned out fine)
-- Who to contact first, and why
+One-time setup of the previews repository and Vercel is in `references/hosting.md`.
 
-Keep the report tight and scannable. No padding.
+## Job 1: the daily batch (no AI needed to find leads)
 
-### 8. Follow-ups
-Read the tracker, find everyone whose next-touch date is today or earlier and
-whose status is still `pitched` or `followed-up`. Write the next message in the
-sequence from `references/outreach.md` as a draft. Three touches, then stop and
-mark `closed-no-reply`. Anyone who said no or asked to be left alone is marked
-`do-not-contact` and is never drafted for again.
+```
+node scripts/batch.mjs --target 300        # writes runs/<date>/leads.json, instantly.json, later.json
+```
 
-## When a tool is missing
+Then load `runs/<date>/instantly.json` into the campaign named in
+`config.json` (`outreach.campaignName`) with Instantly's bulk add, skipping
+duplicates, and commit the state folder. Report the counts from the script's
+last line. `later.json` lists businesses with no website or no published
+email: keep it, it is the list for a text-message channel.
 
-The run degrades, it doesn't stop:
+Honest numbers (measured 24 December 2026, six searches): 529 businesses
+found in under four minutes; 192 had no website, 113 websites refused a plain
+fetch from a cloud address, 77 printed no email, 93 had an email but a site in
+reasonable shape, 8 had an email and a worn site. So a worn-site-only batch
+gives roughly one or two leads a search. `--min-worn 0` takes every business
+with a published email (about 17 a search). The threshold is Billy's call.
 
-- No Instantly local search: use web search and the maps listings it surfaces.
-- No Gmail: write the emails into the report for Billy to paste.
-- No Google Drive: keep the tracker as a CSV in the scratchpad, send it to
-  Billy as a file at the end, and tell him it has not been saved anywhere
-  durable.
-- No Vercel: build and check the previews, send the HTML files to Billy, and
-  say plainly that nothing is live so no pitch has a link yet.
+## Job 2: replies (the only job that spends AI)
 
-Say which fallback you used in the report. Never claim a draft, deployment or
-tracker update that you did not see succeed.
+Every hour in sending hours: read unread replies in Instantly, and for each:
+
+| The reply | What to do |
+|---|---|
+| yes, send it, go on then, ok, sure, interested | Build and send (below) |
+| no, not interested, stop, remove, unsubscribe | Rule 3. No reply |
+| out of office, auto-reply | Nothing |
+| anything else | Draft an answer, leave it for Billy, mark the thread |
+
+Build and send, for a "yes":
+
+```
+node scripts/brand.mjs --url <their website> --slug <slug>     # capture
+# design the site: read references/build.md, then write leads/<slug>/design/
+node scripts/build.mjs <slug>
+node scripts/shoot.mjs <slug>      # then LOOK at the screenshots, fix, rebuild
+node scripts/try.mjs <slug>        # presses the menu, form, call links, slider, pay button
+node scripts/check.mjs <slug>      # honest, labelled, not generated-looking
+node scripts/publish.mjs <slug> --push
+```
+
+When Vercel has deployed (about a minute; fetch the URL and expect 200), reply
+in the same thread with the "here is your site" template and the link. If any
+step fails twice, stop, leave the thread unanswered and tell Billy which
+business and why. A late site is better than a wrong one.
+
+## Other requests
+
+- **"Build one for <business>"**: the build-and-send steps without the reply.
+- **"Take <business> down"**: `node scripts/publish.mjs <slug> --remove --push`.
+- **"They want it" (claim)**: `node scripts/build.mjs <slug> --live` writes the
+  handover version with every Voltara layer removed. The source is in the
+  previews repository under `leads/<slug>/`. Stripe: put their payment link in
+  `site.json` under `data.pay.links` and every pay button works.
+- **Look at a site locally**: `node scripts/serve.mjs`, then `localhost:4173/<slug>`.
+
+## Files
+
+| | |
+|---|---|
+| `scripts/batch.mjs` | the day's leads |
+| `scripts/audit.mjs` | a fuller look at one website, in a browser, with screenshots |
+| `scripts/brand.mjs` | capture a business's brand and content |
+| `scripts/build.mjs` | design files -> hosted folder (fonts, colours, pictures, banner) |
+| `scripts/shoot.mjs`, `try.mjs`, `check.mjs` | look, press, gate |
+| `scripts/publish.mjs` | into the previews repository; `--remove` to take down |
+| `kit/` | shared behaviour and base styles every site gets |
+| `hosting/` | Voltara's banner and claim panel, `vercel.json`, the 404 page |
+| `references/` | `build.md` (how to design one), `design.md`, `type.md`, `outreach.md`, `hosting.md`, `offer.md` |

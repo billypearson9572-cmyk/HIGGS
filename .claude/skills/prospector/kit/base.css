@@ -1,0 +1,641 @@
+/* Voltara kit: base.css
+   What every site shares: a reset, a fluid scale, a few layout primitives,
+   focus and form basics, and the mechanics of the behaviours in site.js.
+
+   It has no look of its own. Colour comes from the tokens newsite.mjs writes
+   above this file (contracts.md 7.1); type, grid and the character of the
+   motion come from the direction, which is loaded after it.
+
+   The reset is written with :where(), so it weighs nothing: any rule in a
+   direction, or in the owner layer, wins without having to out-specify it. */
+
+/* ---------- 1. Scale ----------
+   Fluid between a 390px and a 1280px screen, fixed outside that range. */
+:root {
+  --step--1: clamp(0.8125rem, 0.7851rem + 0.1124vw, 0.875rem);
+  --step-0: clamp(1rem, 0.9452rem + 0.2247vw, 1.125rem);
+  --step-1: clamp(1.1875rem, 1.0779rem + 0.4494vw, 1.4375rem);
+  --step-2: clamp(1.4375rem, 1.2458rem + 0.7865vw, 1.875rem);
+  --step-3: clamp(1.75rem, 1.4213rem + 1.3483vw, 2.5rem);
+  --step-4: clamp(2.125rem, 1.5772rem + 2.2472vw, 3.375rem);
+  --step-5: clamp(2.5rem, 1.6236rem + 3.5955vw, 4.5rem);
+  --step-6: clamp(3rem, 1.6854rem + 5.3933vw, 6rem);
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: clamp(2rem, 1.5618rem + 1.7978vw, 3rem);
+  --space-xl: clamp(3rem, 2.1236rem + 3.5955vw, 5rem);
+  --space-2xl: clamp(4rem, 2.2472rem + 7.191vw, 8rem);
+  --space-3xl: clamp(6rem, 3.3708rem + 10.7865vw, 12rem);
+
+  --gutter: clamp(1.25rem, 0.4831rem + 3.1461vw, 3rem);
+  --wrap: 76rem;
+  --measure: 64ch;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* A direction sets its real header height here: anchors stop below it and
+     the phone menu opens under it. */
+  --header-h: 4.5rem;
+  --focus: currentColor;
+  --error: #b3261e;
+}
+
+/* ---------- 2. Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Not dialog: a modal dialog is centred by its own auto margin. */
+:where(:not(dialog)) {
+  margin: 0;
+}
+
+:where(html) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+
+:where(body) {
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+:where(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+:where(h1) {
+  font-size: var(--step-5);
+}
+
+:where(h2) {
+  font-size: var(--step-3);
+}
+
+:where(h3) {
+  font-size: var(--step-1);
+}
+
+:where(p, li, dd, dt, figcaption, blockquote, td, th) {
+  overflow-wrap: break-word;
+}
+
+:where(p, li, figcaption, blockquote) {
+  text-wrap: pretty;
+}
+
+:where(a) {
+  color: inherit;
+  text-decoration-thickness: max(1px, 0.06em);
+  text-underline-offset: 0.2em;
+}
+
+:where(ul[class], ol[class]) {
+  padding: 0;
+  list-style: none;
+}
+
+:where(img, picture, video, canvas, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+:where(img, video) {
+  height: auto;
+}
+
+:where(table) {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+:where(th) {
+  text-align: left;
+}
+
+:where(address) {
+  font-style: normal;
+}
+
+:where(hr) {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+:where(summary) {
+  cursor: pointer;
+}
+
+:where(input, button, textarea, select) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* A button starts as plain text, so a direction styles <a> and <button> the same way. */
+:where(button) {
+  padding: 0;
+  text-align: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  color: var(--brand-ink);
+  background: var(--brand);
+}
+
+/* ---------- 3. Layout primitives ---------- */
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+
+/* Even vertical rhythm between whatever sits inside. Tune with --flow. */
+.flow > * + * {
+  margin-block-start: var(--flow, 1em);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/* Off screen until a keyboard user reaches it, then first thing on the page. */
+.skip {
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  z-index: 100;
+  padding: 0.75em 1em;
+  color: var(--ink);
+  background: var(--paper);
+  transform: translateY(-120%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* ---------- 4. Focus ----------
+   The ring takes the colour of the text it sits beside, so it shows on paper,
+   on the brand colour and on a photograph alike. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Panels that are focused by script so a screen reader announces them. */
+:where([tabindex="-1"]):focus {
+  outline: none;
+}
+
+/* ---------- 5. Forms ---------- */
+:where(label) {
+  display: block;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem; /* a 44px target */
+  padding: 0.6em 0.75em;
+  font-size: max(1rem, 1em); /* under 16px, iOS zooms the page when a field is focused */
+  background: var(--paper);
+  border: 1px solid var(--ink-2);
+  border-radius: 0;
+}
+
+:where(textarea) {
+  min-height: 7.5em;
+  resize: vertical;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.field-error,
+.form-error {
+  color: var(--error);
+}
+
+.field-error {
+  margin-block-start: 0.4em;
+  font-size: var(--step--1);
+}
+
+/* The honeypot: people never see or reach it, careless bots fill it in. */
+[data-hp] {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* A form that cannot send is worse than no form. Without script there is no
+   way to deliver it, so only the phone number and the other links are offered. */
+html.no-js form[data-form] {
+  display: none;
+}
+
+/* Once sent, the form gives way to its success panel. */
+form.is-sent > :not([data-form-success], :has([data-form-success])) {
+  display: none;
+}
+
+/* ---------- 6. Reveals ----------
+   Only the mechanics: what "not yet in" means for each kind, and that .is-in
+   undoes it. A direction sets the feel with --reveal-dur, --reveal-shift,
+   --reveal-clip, --stagger and its own easing.
+   Everything is scoped under html.js, so with no script nothing is hidden. */
+html.js [data-reveal] {
+  opacity: 0;
+  transition:
+    opacity var(--reveal-dur, 700ms) var(--reveal-ease, var(--ease)),
+    transform var(--reveal-dur, 700ms) var(--reveal-ease, var(--ease)),
+    clip-path var(--reveal-dur, 700ms) var(--reveal-ease, var(--ease));
+  /* --i comes from data-reveal-group. Capped so a long list never keeps anyone waiting. */
+  transition-delay: calc(min(var(--i, 0), 10) * var(--stagger, 70ms) + var(--reveal-delay, 0ms));
+}
+
+html.js [data-reveal=""],
+html.js [data-reveal="up"] {
+  transform: translate3d(0, var(--reveal-shift, 1rem), 0);
+}
+
+/* left and right shift sideways: keep them inside .wrap, where the gutter absorbs the shift. */
+html.js [data-reveal="left"] {
+  transform: translate3d(calc(-1 * var(--reveal-shift, 1rem)), 0, 0);
+}
+
+html.js [data-reveal="right"] {
+  transform: translate3d(var(--reveal-shift, 1rem), 0, 0);
+}
+
+html.js [data-reveal="clip"] {
+  opacity: 1;
+  clip-path: var(--reveal-clip, inset(0 0 100% 0));
+}
+
+/* The clip ends a little outside the box so focus rings inside it are not cut off. */
+html.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-0.5rem);
+}
+
+/* ---------- 7. Header ---------- */
+[data-header] {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+[data-header="auto-hide"] {
+  transition: transform 0.35s var(--ease);
+}
+
+[data-header].is-hidden {
+  transform: translateY(-100%);
+}
+
+/* ---------- 8. Navigation on a phone ----------
+   The panel is the element marked data-nav. With script it becomes an overlay
+   under the header bar, opened by data-nav-toggle. Without script it stays in
+   the page and the toggle is not shown. site.js sets --nav-top to the bottom
+   edge of the header when the menu opens. */
+@media (max-width: 47.99em) {
+  html.js [data-nav] {
+    position: fixed;
+    inset: var(--nav-top, var(--header-h)) 0 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    background: var(--paper);
+    opacity: 0;
+    transition:
+      opacity 0.25s var(--ease),
+      visibility 0s linear 0.25s;
+  }
+
+  html.js.nav-open [data-nav] {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  /* The page behind an open menu does not scroll. */
+  html.nav-open {
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 48em) {
+  [data-nav-toggle] {
+    display: none;
+  }
+}
+
+html.no-js [data-nav-toggle] {
+  display: none;
+}
+
+/* ---------- 9. Lightbox ----------
+   The dialog site.js builds for data-lightbox. Dark surround, picture as large
+   as the screen allows. No blur and no shadow: the dark is the separation. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #fff;
+  background: rgb(12 12 12 / 0.96);
+  border: 0;
+}
+
+.lightbox::backdrop {
+  background: rgb(12 12 12 / 0.96);
+}
+
+/* Sideways swipes are ours; up, down and pinch stay with the browser. */
+.lightbox,
+.lightbox * {
+  touch-action: pan-y pinch-zoom;
+}
+
+.lightbox__figure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem var(--gutter) 4.5rem;
+}
+
+.lightbox__img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 0.2s linear;
+}
+
+.lightbox.is-loading .lightbox__img {
+  opacity: 0;
+}
+
+.lightbox__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1rem var(--gutter) calc(1rem + env(safe-area-inset-bottom, 0px));
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.lightbox__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.lightbox__btn {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  color: inherit;
+  background: rgb(12 12 12 / 0.6);
+}
+
+.lightbox__btn--close {
+  top: 0.25rem;
+  right: 0.25rem;
+}
+
+.lightbox__btn--prev {
+  top: calc(50% - 1.5rem);
+  left: 0.25rem;
+}
+
+.lightbox__btn--next {
+  top: calc(50% - 1.5rem);
+  right: 0.25rem;
+}
+
+html.lightbox-open {
+  overflow: hidden;
+}
+
+/* ---------- 10. Call bar ----------
+   Fixed to the bottom of a phone screen. With script it waits below the edge
+   until site.js adds .is-shown (after the hero, and not while #contact is on
+   screen). Without script it is simply always there. */
+[data-callbar] {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color: var(--brand-ink);
+  background: var(--brand);
+}
+
+[data-callbar] > * {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+}
+
+html.js [data-callbar] {
+  visibility: hidden; /* also takes its links out of the tab order while it is away */
+  transform: translateY(100%);
+  transition:
+    transform 0.3s var(--ease),
+    visibility 0s linear 0.3s;
+}
+
+html.js [data-callbar].is-shown {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+@media (max-width: 47.99em) {
+  /* Room at the very bottom so the bar never sits on the last line of the footer. */
+  body:has([data-callbar]) .site-footer::after {
+    display: block;
+    height: 3.5rem;
+    content: "";
+  }
+}
+
+@media (min-width: 48em) {
+  [data-callbar] {
+    display: none;
+  }
+}
+
+/* ---------- 11. Accordion ----------
+   site.js animates the height of whatever follows the summary. flow-root keeps
+   the margins of the answer inside that box, so the height it measures is the
+   height it ends at. */
+[data-accordion] details > :not(summary) {
+  display: flow-root;
+}
+
+/* ---------- 12. Marquee ----------
+   As written it is a wrapped row. site.js adds .is-rolling, copies the items
+   and measures one set (--marquee-w); each item then slides by exactly that. */
+[data-marquee] {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+[data-marquee].is-rolling {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+[data-marquee].is-rolling > * {
+  flex: none;
+  animation: vd-marquee var(--marquee-dur, 30s) linear infinite;
+}
+
+[data-marquee].is-rolling:hover > *,
+[data-marquee].is-rolling:focus-within > * {
+  animation-play-state: paused;
+}
+
+@keyframes vd-marquee {
+  to {
+    transform: translate3d(calc(-1 * var(--marquee-w, 100%)), 0, 0);
+  }
+}
+
+/* ---------- 13. Numbers ---------- */
+[data-count],
+.tnum {
+  font-variant-numeric: tabular-nums; /* digits keep their width while they count */
+}
+
+/* ---------- 14. Motion preferences ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+
+  /* Covers the direction and the owner layer too: states still change, nothing travels. */
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---------- 15. Print ---------- */
+@media print {
+  html.js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  [data-header] {
+    position: static;
+  }
+
+  [data-callbar],
+  [data-nav-toggle],
+  [data-pay],
+  .skip,
+  dialog,
+  form[data-form] {
+    display: none !important;
+  }
+
+  [data-marquee].is-rolling {
+    flex-wrap: wrap;
+  }
+
+  [data-marquee].is-rolling > * {
+    animation: none;
+  }
+
+  [data-marquee] > [aria-hidden="true"] {
+    display: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  img,
+  tr,
+  blockquote,
+  li {
+    break-inside: avoid;
+  }
+}
