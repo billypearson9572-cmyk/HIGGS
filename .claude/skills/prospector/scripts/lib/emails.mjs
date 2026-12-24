@@ -4,8 +4,9 @@
 // private). But many trades print one on a Facebook page or a trade-body or directory listing.
 // This asks a search engine for the business by name and town and reads the result snippets.
 // An address is accepted only when the same result also carries the business's own phone number,
-// or when the address itself contains a distinctive word of the business's name. Anything else is
-// somebody else's address and is left alone.
+// or when the address itself contains a distinctive word of the business's name and the result
+// names their town. Anything else is somebody else's address (a namesake abroad, a club) and is
+// left alone.
 import { launchBrowser, newContext, sleep, log } from './common.mjs';
 
 const COMMON = /^(ltd|limited|llp|the|and|sons?|services?|solutions?|specialists?|contractors?|company|group|uk|roofing|roofers?|builders?|building|construction|plumbing|plumbers?|heating|electrical|electricians?|garage|motors?|fencing|driveways?|paving|landscapes?|landscaping|gardening|joinery|plastering|decorators?|painting|cleaning|removals?|locksmiths?|scaffolding|windows?|kitchens?|bathrooms?|flooring|tiling|drainage|groundworks?|surfacing|home|property|maintenance)$/;
@@ -17,17 +18,19 @@ export function distinctive(name) {
 }
 
 /** Pick the address that is provably this business's, from search results [{url, text}]. Returns {email, why, host} or null. */
-export function pickEmail(results, { name, phone }) {
+export function pickEmail(results, { name, phone, town }) {
   const digits = String(phone || '').replace(/\D/g, '').replace(/^44/, '0');
-  const toks = distinctive(name);
+  const place = String(town || '').toLowerCase();
+  // A name made only of the trade and the town ("Stockport Scaffolding") proves nothing by itself: such a business needs its phone number beside the address.
+  const toks = distinctive(name).filter((t) => !place.includes(t));
   for (const pass of ['phone', 'address']) for (const r of results) {
     const text = String(r.text || '').toLowerCase(); const flat = text.replace(/\D/g, '');
     for (const raw of new Set(text.match(MAIL) || [])) {
       const email = raw.replace(/\.+$/, ''); if (JUNK.test(email)) continue;
       const bare = email.replace(/[^a-z0-9]/g, '');
       const ok = pass === 'phone' ? digits.length >= 10 && flat.includes(digits)
-        : toks.length > 0 && toks.some((k) => bare.includes(k)) && toks.every((k) => text.includes(k));
-      if (ok) return { email, why: pass === 'phone' ? 'listed beside their phone number' : 'their name is in the address', host: (String(r.url).match(/\/\/([^/]+)/) || [])[1] || '' };
+        : toks.length > 0 && place.length > 2 && text.includes(place) && toks.some((k) => bare.includes(k)) && toks.every((k) => text.includes(k));
+      if (ok) return { email, why: pass === 'phone' ? 'listed beside their phone number' : 'their name is in the address, and the listing names their town', host: (String(r.url).match(/\/\/([^/]+)/) || [])[1] || '' };
     }
   }
   return null;
@@ -48,7 +51,9 @@ export async function findEmails(leads, { cap = 80, pauseMs = 2500 } = {}) {
         const r = await page.goto(`https://www.startpage.com/sp/search?query=${encodeURIComponent(q)}`, { waitUntil: 'domcontentloaded', timeout: 25000 });
         await sleep(1200);
         if (!r || r.status() !== 200) { refused += 1; if (refused >= 3) { stats.stopped = `the search engine answered ${r ? r.status() : 'nothing'} three times`; break; } await sleep(8000); continue; }
-        results = await page.evaluate(() => [...document.querySelectorAll('.result, .w-gl__result, article')].map((el) => ({ url: el.querySelector('a[href^="http"]')?.href || '', text: el.innerText.slice(0, 700) })));
+        // The results page sometimes reloads itself once: read it again if it moved under us.
+        const read = () => page.evaluate(() => [...document.querySelectorAll('.result, .w-gl__result, article')].map((el) => ({ url: el.querySelector('a[href^="http"]')?.href || '', text: el.innerText.slice(0, 700) })));
+        results = await read().catch(async () => { await page.waitForLoadState('load').catch(() => {}); await sleep(1500); return read(); });
       } catch (e) { stats.errors = (stats.errors || 0) + 1; stats.last_error = String(e.message).split('\n')[0].slice(0, 120); if (stats.errors >= 6 && !stats.looked) { stats.stopped = 'the search engine could not be reached'; break; } await sleep(3000); continue; }
       stats.looked += 1;
       const hit = pickEmail(results, l);
