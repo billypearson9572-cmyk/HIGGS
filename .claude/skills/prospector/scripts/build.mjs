@@ -81,6 +81,7 @@ if (site.logo) {
   logo = await img('logo', inside(site.logo), path.join(out, 'assets', 'img'));
 }
 let og = null;
+if (site.og && !pics[site.og]) { console.error(`site.json: "og" names a photo that is not in photos (${site.og}).`); process.exit(1); }
 if (site.og && pics[site.og]) {
   const src = (site.photos || []).find((p) => p.name === site.og);
   await img('og', inside(src.file), path.join(out, 'assets', 'img', 'og.jpg'));
@@ -91,8 +92,9 @@ const fonts = await fontsForSite(site.fonts, { outDir: path.join(out, 'assets', 
 const pal = site.palette || {};
 const tokens = await img('tokens', '--brand', pal.brand, ...(pal.accent ? ['--accent', pal.accent] : []), '--paper', pal.paper || 'white', ...(pal.exact ? ['--exact'] : []));
 
+// A handover build drops everything that was only for the preview, the designer's own fragments included.
 const fill = (text) =>
-  text
+  (live ? text.replace(/<!--preview-only-->[\s\S]*?<!--\/preview-only-->\s*/g, '') : text)
     .replace(/\{\{base\}\}/g, base)
     .replace(/\{\{logo(?::(w|h))?\}\}/g, (_, k) => (!logo ? '' : k ? String(logo[k]) : `${base}/assets/img/${logo.file}`))
     .replace(/\{\{srcset:([a-z0-9-]+)\}\}/g, (_, n) => {

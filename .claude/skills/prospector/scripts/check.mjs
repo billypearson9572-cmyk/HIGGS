@@ -85,5 +85,41 @@ for (const m of body.matchAll(/<img\b[^>]*>/g)) if (!/\balt="[^"]+"/.test(m[0]))
 if ((css.match(/text-transform:\s*uppercase/g) || []).length > 0 && (css.match(/letter-spacing:\s*0\.1[0-9]*em/g) || []).length > 2) warn('made', 'several small spaced-out capital labels: a common generated-site habit, use sparingly');
 if (/<svg\b/.test(body) && (body.match(/<svg\b/g) || []).length > 3) warn('made', 'more than three icons: say it in words instead');
 
+// More of the marks of a rushed, generated site (Billy's checklist, 24 December 2026).
+const hsl = (hex) => {
+  const h = hex.replace('#', ''); const f = h.length <= 4 ? [...h.slice(0, 3)].map((c) => parseInt(c + c, 16)) : [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [r, g, b2] = f.map((v) => v / 255); const mx = Math.max(r, g, b2); const mn = Math.min(r, g, b2); const l = (mx + mn) / 2; const d = mx - mn;
+  if (!d) return { h: 0, s: 0, l };
+  const hue = mx === r ? ((g - b2) / d + 6) % 6 : mx === g ? (b2 - r) / d + 2 : (r - g) / d + 4;
+  return { h: hue * 60, s: d / (1 - Math.abs(2 * l - 1)), l };
+};
+const isPurple = (hex) => { const c = hsl(hex); return c.h >= 255 && c.h <= 315 && c.s >= 0.35 && c.l >= 0.2 && c.l <= 0.85; };
+const brandHexes = JSON.stringify(site.palette || {}).match(/#[0-9a-f]{3,8}\b/gi) || [];
+if (!brandHexes.some(isPurple)) for (const hex of new Set(css.match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) || [])) if (isPurple(hex)) fail('made', `purple (${hex}) on a brand that is not purple`);
+const radii = new Set([...css.matchAll(/border-radius:\s*([^;}]+)/g)].map((m) => m[1].trim()).filter((v) => !/^0(px)?$/.test(v)));
+if (radii.size > 2) fail('made', `${radii.size} different corner roundings (${[...radii].join(', ')}): pick one`);
+const hovers = [...css.matchAll(/([^{}]*:hover[^{}]*)\{([^}]*)\}/g)].filter((m) => /transform\s*:/.test(m[2]));
+for (const m of hovers) if (/rotate\(|scale\((?:1\.0[5-9]|1\.[1-9]|[2-9])/.test(m[2])) fail('made', `a hover that spins or swells (${m[1].trim().slice(0, 50)})`);
+if (hovers.length > 3) fail('made', `${hovers.length} things move on hover: keep movement for one or two`);
+for (const m of css.matchAll(/cubic-bezier\(([^)]+)\)/g)) { const v = m[1].split(',').map(Number); if (v[1] > 1.05 || v[3] > 1.05 || v[1] < -0.05 || v[3] < -0.05) fail('made', `a bouncing animation curve (${m[0]})`); }
+const kf = css.match(/@keyframes\s+[\w-]*(bounce|wiggle|wobble|shake|jiggle|pulse|float|sparkle)[\w-]*/i); if (kf) fail('made', `a novelty animation (${kf[0]})`);
+for (const m of body.matchAll(/<a\b[^>]*href="([^"]*)"/g)) {
+  if (m[1] === '#' || m[1] === '' || /^javascript:/i.test(m[1])) fail('made', 'a link that goes nowhere');
+  const soc = m[1].match(/^https?:\/\/(?:www\.)?(facebook|instagram|twitter|x|linkedin|tiktok|youtube)\.com\/?(.*)$/i);
+  if (soc && !soc[2]) fail('made', `a ${soc[1]} link that only goes to ${soc[1]}'s front page`);
+  if (soc && soc[2] && !(research.contacts.socials || []).some((u) => norm(u).includes(norm(soc[2].replace(/\/$/, ''))))) fail('honest', `a ${soc[1]} link that is not one of theirs (${m[1]})`);
+}
+const head = (html.match(/<head>[\s\S]*?<\/head>/) || [''])[0];
+const desc = (head.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+if (desc.length < 50) fail('made', 'no proper page description for search results and link previews');
+if (!/<meta property="og:image" content="[^"]+"/.test(head)) fail('made', 'no picture for link previews');
+if (!/<link rel="icon"/.test(head)) warn('made', 'no browser-tab icon (there was no logo to make one from)');
+if (/<title>\s*(home|index|untitled|welcome)\b/i.test(head)) fail('made', 'the page title says nothing');
+if (/all rights? reversed|copyright \d{4} your|made by me\b|created by your/i.test(text)) fail('made', 'a botched copyright line');
+for (const m of body.matchAll(/(?:©|&copy;|copyright)\s*((?:19|20)\d{2})(?!\s*<\/span>)/gi)) if (Number(m[1]) !== new Date().getFullYear() && !/data-year/.test(body.slice(Math.max(0, m.index - 80), m.index + 40))) fail('made', `the copyright line says ${m[1]}`);
+const TAGLINE = /\b(build your dreams?|launch faster|without limits|where ideas become|the future of \w+|dreams? (become|into) reality|your vision,? our|quality you can trust|excellence in every|second to none)\b/i;
+const tg = text.match(TAGLINE); if (tg && !source.includes(norm(tg[0]))) fail('made', `an empty tagline ("${tg[0]}")`);
+for (const m of body.matchAll(/<blockquote[^>]*>[\s\S]*?<\/blockquote>(?![\s\S]{0,200}?<(?:figcaption|cite|footer)\b)/g)) if (!/<(?:cite|footer)\b/.test(m[0])) fail('made', 'a review with nobody named as saying it');
+
 console.log(JSON.stringify({ slug, ok: fails.length === 0, fails, warns }, null, 1));
 process.exit(fails.length ? 1 : 0);

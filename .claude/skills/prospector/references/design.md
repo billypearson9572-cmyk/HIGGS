@@ -173,3 +173,31 @@ full page) and answer honestly:
 8. Read every sentence aloud. Would the owner say it? Is each one true?
 
 Any "no" is a fix, not a note.
+
+## The rushed-site checklist (from Billy, 24 December 2026)
+
+Billy supplied a report on what makes a site read as thrown together by an AI.
+`check.mjs` enforces what can be measured; the rest is judgement at the look step.
+
+Measured, and a publish is refused on any of them:
+
+- purple anywhere when the brand is not purple; gradient text; glass; soft shadows
+- emoji or sparkle characters used as decoration
+- more than two corner roundings on one site; anything over 6px
+- hover movement on more than three kinds of thing; any hover that spins or swells
+- bouncing or overshooting animation curves; wiggle, pulse and float animations
+- links that go nowhere; a social link that only reaches the network's front page, or that is not theirs
+- a review that is not on their site or listing, or that names nobody
+- the fonts every generated site uses
+- no page description, no link-preview picture, a title that says nothing
+- a botched or out-of-date copyright line; empty taglines; leftover placeholder text
+
+Judged by eye, every time:
+
+- one spacing scale (the kit's `--space-*` steps), never a one-off gap
+- one heading face and one text face, with a steady size ramp
+- pictures and text sized in proportion: no huge icon over tiny words
+- everything lines up to the same grid at every width, phone first
+- every control does something, and the form shows that it is sending
+- one clear promise in the opening screen, in the business's own words, not five things at once
+- a header that is solid, not see-through

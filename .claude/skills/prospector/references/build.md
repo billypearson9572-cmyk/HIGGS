@@ -111,3 +111,13 @@ pass.
   white, with a slogan on the van: white ground, the same kind of lettering
   very large, the van slogan as the headline, their own dated customer
   reviews carrying the proof.
+
+## Reviews
+
+Reviews are the first thing people check and the first thing a fake site gets
+wrong. Use only reviews found on their own website or their Google listing
+(`place.mjs` captures up to five with the reviewer's name), word for word, with
+the name as shown. If there are none, do not write any. Put a reviews section in
+the page inside `<!--preview-only-->` with a short note to the owner saying that
+none were found and that the growth plan's review requests will fill it. The
+handover build drops the note.
