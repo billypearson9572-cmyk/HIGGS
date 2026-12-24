@@ -169,6 +169,48 @@ The campaign is created paused. Billy turns it on.
   low millions of tokens a day, nearly all of it cached reading. Record the
   real figure from the first week here.
 
+## Text messages (GoHighLevel)
+
+**DRAFT. Not approved. Nothing below may be sent until Billy has approved it.**
+
+`batch.mjs` writes `runs/<date>/sms.csv`: every lead with a UK mobile number,
+with columns that GoHighLevel's contact import maps straight to a contact
+(Phone, Company Name, Tags) and to custom fields (Opening line, Town, Trade,
+Google rating, Google reviews, Old website, Preview link). Landlines are left
+out: they cannot take a text.
+
+Text 1 (the opener):
+
+```
+Hi, Billy from Voltara Digital here. {{contact.opening_line}} So I've built you a new website. Want the link? Reply YES. Reply STOP and I won't text again.
+```
+
+Text 2 (two days later, only if no reply):
+
+```
+Billy again. The website I made for {{contact.company_name}} is still here if you want a look. Reply YES and I'll send it.
+```
+
+Text 3 (the reply to a yes, once the site is live):
+
+```
+Here it is: {{contact.preview_link}} Have a look on your phone. If you want it as your real site it's £300 a month, no setup fee, no contract. Reply or call me on this number.
+```
+
+Notes:
+
+- The opening line for a no-website business reads "<name> has <rating> stars
+  from <n> Google reviews, and no website on the Google listing for people to
+  click through to." With Text 1 around it that is two message segments.
+- The same "already made" point applies as for the email opener.
+- A reply of STOP, or anything like it, ends it: mark the contact Do Not
+  Disturb in GoHighLevel and add the number to `state/do-not-contact.txt`.
+- The rule that covers email covers texts too: limited companies may be
+  texted cold, sole traders are treated as individuals. Most businesses with no
+  website are sole traders. `sms.csv` carries the "Limited company" column so
+  the list can be narrowed.
+- Send in working hours, a few dozen a day from one number to begin with.
+
 ## The law, briefly (not legal advice)
 
 UK rules (PECR) allow marketing email to limited companies and LLPs without

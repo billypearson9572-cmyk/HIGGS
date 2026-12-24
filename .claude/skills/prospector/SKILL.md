@@ -52,7 +52,7 @@ One-time setup of the previews repository and Vercel is in `references/hosting.m
 ## Job 1: the daily batch (no AI needed to find leads)
 
 ```
-node scripts/batch.mjs --target 300        # writes runs/<date>/leads.json, leads.csv, instantly.json, later.json
+node scripts/batch.mjs --target 300        # writes runs/<date>/leads.json, leads.csv, instantly.json, sms.csv, later.json
 ```
 
 Then load `runs/<date>/instantly.json` into the campaign named in

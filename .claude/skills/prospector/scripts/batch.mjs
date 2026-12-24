@@ -19,6 +19,7 @@
 //   leads.json       every kept lead with the reasons, Google rating and review count
 //   leads.csv        the same as a spreadsheet; also appended to $PROSPECTOR_STATE/leads.csv, the running sheet
 //   instantly.json   the email leads shaped for Instantly's "add leads in bulk", with the opening line
+//   sms.csv          every lead with a mobile number, shaped for GoHighLevel's contact import
 //   later.json       everything else worth keeping (site refused the visit, no email on the site)
 // State (under $PROSPECTOR_STATE, default $PROSPECTOR_WORK/state): rotation.json, seen.jsonl, do-not-contact.txt, leads.csv
 //
@@ -255,6 +256,13 @@ const COLS = ['Business', 'Trade', 'Town', 'Kind of lead', 'Old website', 'New w
 const cell = (v) => { const t = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 const rowOf = (l) => [l.name, l.trade, l.town, l.type === 'no-website' ? 'No website' : 'Worn website', l.website || '', `${origin}/${l.slug}`, 'no', l.email || '', l.phone || '', l.rating ?? '', l.reviews ?? '', l.reasons.join('; '), l.opening, l.ltd ? 'yes' : '', l.maps_url || '', l.found, l.email ? 'ready to email' : 'phone only'].map(cell).join(',');
 await fs.writeFile(path.join(runDir, 'leads.csv'), `${COLS.join(',')}\n${all.map(rowOf).join('\n')}\n`);
+// For a text-message channel (GoHighLevel's contact import): every lead with a UK mobile number.
+// Landlines cannot take a text. "Also emailed" is there so nobody is hit on two channels by accident.
+const e164 = (p) => { const d = String(p || '').replace(/\D/g, '').replace(/^44/, '0'); return /^07\d{9}$/.test(d) ? `+44${d.slice(1)}` : null; };
+const SMS_COLS = ['Phone', 'Company Name', 'Tags', 'Opening line', 'Town', 'Trade', 'Google rating', 'Google reviews', 'Old website', 'Preview link', 'Limited company', 'Also emailed'];
+const smsRow = (l) => [e164(l.phone), sayName(l.name), `prospector,${l.type},${l.trade}`.replace(/\s+/g, '-'), l.opening, l.town, l.trade, l.rating ?? '', l.reviews ?? '', l.website || '', `${origin}/${l.slug}`, l.ltd ? 'yes' : '', l.email ? 'yes' : ''].map(cell).join(',');
+await fs.writeFile(path.join(runDir, 'sms.csv'), `${SMS_COLS.join(',')}\n${all.filter((l) => e164(l.phone)).map(smsRow).join('\n')}\n`);
+stats.mobiles = all.filter((l) => e164(l.phone)).length;
 if (!args.dry && fresh.length) {
   const sheet = path.join(STATE, 'leads.csv');
   if (!(await exists(sheet))) await fs.writeFile(sheet, `${COLS.join(',')}\n`);
