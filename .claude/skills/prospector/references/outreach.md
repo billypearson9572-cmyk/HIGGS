@@ -29,7 +29,7 @@ wording is all that is ever sent:
 | home page file unchanged for four or more years | "has a home page that hasn't changed since <year>" |
 | the site ends on http, not https | 'shows as "not secure" in the browser' |
 | a free site-builder address | "is on a free site-builder address rather than your own domain" |
-| tables, 2000s markup, Flash, an old builder | "was built a long time ago and it shows" |
+| tables, 2000s markup, Flash, an old builder | "runs on very old code" |
 | no website on the Google listing | "..., and no website on the Google listing for people to click through to." |
 
 At most two faults are named. A rating is never mentioned unless Google showed it.

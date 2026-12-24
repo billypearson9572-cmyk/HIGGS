@@ -106,9 +106,16 @@ const SAID = [
   [/^last changed in (\d{4})$/, (m) => `has a home page that hasn't changed since ${m[1]}`],
   [/^no secure connection$/, () => 'shows as "not secure" in the browser'],
   [/^free .* address/, () => "is on a free site-builder address rather than your own domain"],
-  [/^(laid out with tables|markup from the 2000s|uses Flash or frames|made with an old site builder)$/, () => 'was built a long time ago and it shows'],
+  [/^(laid out with tables|markup from the 2000s|uses Flash or frames|made with an old site builder)$/, () => 'runs on very old code'],
 ];
-function openingFor(l) {
+// A listing name as you would say it: no keyword stuffing in brackets or after a dash, no SHOUTING.
+function sayName(name) {
+  let n = String(name || '').replace(/\s*[(\[][^)\]]*[)\]]\s*/g, ' ').split(/\s+[|\u2013\u2014-]\s+/)[0].replace(/\s+/g, ' ').trim();
+  n = n.replace(/\b[A-Z][A-Z'&]{3,}\b/g, (w) => (/^(LTD|LIMITED|LLP|PLC)$/.test(w) ? w[0] + w.slice(1).toLowerCase() : w[0] + w.slice(1).toLowerCase()));
+  return n || String(name || '');
+}
+function openingFor(l0) {
+  const l = { ...l0, name: sayName(l0.name) };
   const stars = l.rating && l.reviews >= 3 && l.rating >= 4 ? `${l.rating} stars from ${l.reviews} Google reviews` : null;
   if (l.type === 'no-website') return stars ? `${l.name} has ${stars}, and no website on the Google listing for people to click through to.` : `I looked up ${l.name} on Google and there's no website on the listing for people to click through to.`;
   const said = []; for (const r of l.reasons) { for (const [re, say] of SAID) { const m = r.match(re); if (m) { const t = say(m); if (!said.includes(t)) said.push(t); break; } } }
@@ -233,7 +240,7 @@ await writeJson(path.join(runDir, 'leads.json'), { day, stats, leads: all });
 await writeJson(path.join(runDir, 'later.json'), later);
 // Shaped for Instantly: one row a lead, what we saw as custom variables for the approved templates.
 const origin = config.hosting?.publicOrigin || 'https://voltaradigital.com';
-await writeJson(path.join(runDir, 'instantly.json'), all.filter((l) => l.email && (!config.outreach?.ltdOnly || l.ltd)).map((l) => ({ email: l.email, company_name: l.name, website: l.website, phone: l.phone || '',
+await writeJson(path.join(runDir, 'instantly.json'), all.filter((l) => l.email && (!config.outreach?.ltdOnly || l.ltd)).map((l) => ({ email: l.email, company_name: sayName(l.name), website: l.website, phone: l.phone || '',
   custom_variables: { opening: l.opening, town: l.town, trade: l.trade, slug: l.slug, rating: l.rating ?? '', reviews: l.reviews ?? '', previewUrl: `${origin}/${l.slug}` } })));
 // The spreadsheet. One row a business; "New website" is where its site will be once it is built.
 const COLS = ['Business', 'Trade', 'Town', 'Kind of lead', 'Old website', 'New website', 'Site built', 'Email', 'Phone', 'Google rating', 'Google reviews', 'What we noticed', 'Opening line', 'Limited company', 'Google listing', 'Found', 'Status'];

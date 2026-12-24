@@ -77,6 +77,13 @@ reasonable shape, 8 had an email and a worn site. So a worn-site-only batch
 gives roughly one or two leads a search. `--min-worn 0` takes every business
 with a published email (about 17 a search). The threshold is Billy's call.
 
+A second run the same day (eight searches, 5.1 minutes): 707 found, 7 worn-site
+email leads, 74 no-website leads with a phone number (66 of the 81 with a Google
+rating). Google showed its "unusual traffic" page on the eighth search; the
+script stopped using it and carried on with Thomson Local. So from one cloud
+address, expect about eight Google searches a run before it objects, and
+roughly nine no-website leads for every worn-site lead.
+
 ## Job 2: replies (the only job that spends AI)
 
 Every hour in sending hours: read unread replies in Instantly, and for each:
