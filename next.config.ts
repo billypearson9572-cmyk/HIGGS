@@ -48,6 +48,8 @@ const redesignPages = [
   "podcast",
   "contact",
   "privacy",
+  "ai-receptionist",
+  "missed-call-text-back",
 ];
 
 const nextConfig: NextConfig = {
@@ -60,6 +62,17 @@ const nextConfig: NextConfig = {
     if (!newSiteIsLive) return [];
     return [
       { source: "/lead-calculator", destination: "/calculator", permanent: true },
+
+      // The site's URLs are the clean ones; the .html spellings that earlier
+      // versions linked (and search engines indexed) redirect permanently.
+      { source: "/index.html", destination: "/", permanent: true },
+      ...redesignPages
+        .filter((p) => p !== "index")
+        .map((p) => ({
+          source: `/${p}.html`,
+          destination: `/${p}`,
+          permanent: true,
+        })),
     ];
   },
   async rewrites() {
@@ -74,6 +87,10 @@ const nextConfig: NextConfig = {
         ...redesignPages
           .filter((p) => p !== "index")
           .map((p) => ({ source: `/${p}`, destination: `/v2/${p}.html` })),
+
+        // Blog articles live at clean per-slug URLs, each served by its own
+        // static page under /v2/blog.
+        { source: "/blog/:slug", destination: "/v2/blog/:slug.html" },
 
         // The exported pages link to each other as "services.html", which
         // resolves to /services.html. Without this, every nav click 404s.

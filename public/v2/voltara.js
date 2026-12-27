@@ -365,7 +365,7 @@
       var sep = document.createTextNode(" · ");
       var link = document.createElement("a");
       link.setAttribute("data-voltara-privacy", "1");
-      link.href = "privacy.html";
+      link.href = "/privacy";
       link.textContent = "Privacy Policy";
       link.style.cssText = "color:inherit;text-decoration:underline;text-underline-offset:2px";
       copyright.appendChild(sep);

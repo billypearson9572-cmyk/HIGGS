@@ -16,6 +16,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Renamed from /lead-calculator in the redesign; the old path 308s here.
     "/calculator",
     "/privacy",
+    "/growth",
+    "/leads",
+    "/ai-receptionist",
+    "/missed-call-text-back",
   ].map(
     (path) => ({
       url: `${base}${path}`,
