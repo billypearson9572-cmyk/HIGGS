@@ -1,0 +1,16 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "The Best Way To Do Overnight Heatless Curls",
+  "url": "https://www.sofiamagazine.co.uk/all-articles/the-best-way-to-do-overnight-heatless-curls",
+  "datePublished": "2026-12-11T17:13:44+0000",
+  "dateModified": "2026-12-19T22:20:56+0000",
+  "author": {
+    "@type": "Person",
+    "name": "Carys Crandon",
+    "url": "https://www.sofiamagazine.co.uk/authors/carys-crandon"
+  },
+  "publisher": {
+    "@id": "https://www.sofiamagazine.co.uk/#organization"
+  }
+}

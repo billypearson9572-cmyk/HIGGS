@@ -1,0 +1,48 @@
+{
+ "name": "On-Page SEO",
+ "score": 72,
+ "weight": 20,
+ "what_works": [
+  "Unique, well-written titles between 30 and 60 characters on almost every page",
+  "Every page has a meta description and Open Graph tags",
+  "Article titles are rewritten for search rather than copied from the headline"
+ ],
+ "findings": [
+  {
+   "title": "The Winter Issue page contradicts itself",
+   "severity": "Medium",
+   "description": "The title tag and URL say \"Winter Issue December 2026\"; the heading on the page says \"Winter Issue | January 2027\".",
+   "recommendation": "Decide which is right and make the title, URL and heading match.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Title, URL and H1 show the same month."
+  },
+  {
+   "title": "/all-articles has 21 H1 headings; the homepage has 3",
+   "severity": "Medium",
+   "description": "Every article card on the index is marked up as an H1, and the homepage marquee repeats \"Winter Issue\" as H1 twice.",
+   "recommendation": "Set card titles to H2 or H3 in the block settings and change the marquee text to a non-heading style.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Each page has one H1."
+  },
+  {
+   "title": "Several meta descriptions are too short to sell the click",
+   "severity": "Low",
+   "description": "Examples: \"Want to know how to meditate at home? Read our tips!\" (52 characters) and \"Here are some of our top tips for organising your week!\" (55).",
+   "recommendation": "Extend to 120 to 155 characters and say what the reader will get. Drafts are in fixes/04-titles-and-descriptions.csv.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Descriptions are 120 to 160 characters."
+  },
+  {
+   "title": "Generic titles on About and Contact",
+   "severity": "Low",
+   "description": "\"About | Sofia Magazine\" (22 characters) and \"Contact | Sofia Magazine\" (24).",
+   "recommendation": "Use the drafts in fixes/04-titles-and-descriptions.csv.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Both titles over 30 characters."
+  }
+ ]
+}

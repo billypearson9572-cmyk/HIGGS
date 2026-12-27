@@ -1,0 +1,39 @@
+{
+ "name": "Performance (CWV)",
+ "score": 60,
+ "weight": 10,
+ "what_works": [
+  "Lab render on mobile: LCP 0.9 s, CLS 0.00 (unthrottled, data-centre connection)",
+  "HTML is gzip-compressed: 102 KB over the wire for the homepage",
+  "No horizontal scroll at 412 px"
+ ],
+ "findings": [
+  {
+   "title": "The homepage makes 114 requests",
+   "severity": "Medium",
+   "description": "One mobile load triggered 114 network requests. On a slow phone connection that is what will decide real loading speed, more than the numbers above.",
+   "recommendation": "Remove unused blocks, fonts and embeds from the homepage; check the result in PageSpeed Insights.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "PageSpeed Insights mobile LCP under 2.5 s."
+  },
+  {
+   "title": "The first image on articles is lazy-loaded and many images have no dimensions",
+   "severity": "Medium",
+   "description": "On all nine articles checked the first image has loading=\"lazy\", which delays the largest element, and three or more images per page have no width and height, which lets the layout jump.",
+   "recommendation": "Squarespace sets this per block: use an image block for the lead image (not a gallery or summary block) and avoid custom code images without dimensions.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Lead image has no loading=\"lazy\" attribute."
+  },
+  {
+   "title": "No field data",
+   "severity": "Info",
+   "description": "PageSpeed Insights and CrUX were not available, so real-user Core Web Vitals are unmeasured.",
+   "recommendation": "Check the Core Web Vitals report in Search Console.",
+   "effort": "Low",
+   "surface": "Off-Site Accounts",
+   "verify_check": "Search Console shows \"Good\" URLs."
+  }
+ ]
+}

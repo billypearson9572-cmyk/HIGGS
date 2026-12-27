@@ -1,0 +1,39 @@
+{
+ "name": "AI Search Readiness",
+ "score": 55,
+ "weight": 10,
+ "what_works": [
+  "robots.txt names the AI crawlers but applies only the standard Squarespace rules to them, so none is blocked",
+  "Articles are server-rendered and readable without JavaScript",
+  "Named authors and dates on every article"
+ ],
+ "findings": [
+  {
+   "title": "The brand does not surface in search",
+   "severity": "High",
+   "description": "A web search for \"Sofia Magazine\" UK digital lifestyle magazine returned woman&home, Stylist, SheerLuxe and Quine, and the search summary said it could not confirm the publication exists. The name also collides with the city and the given name.",
+   "recommendation": "Build the entity: a Google Business Profile is not suitable, so use a LinkedIn company page, Pinterest (already part of the product), a Feedspot UK women's magazines submission, and guest features that link back with the full name \"Sofia Magazine\".",
+   "effort": "Medium",
+   "surface": "Off-Site Accounts",
+   "verify_check": "A search for \"Sofia Magazine UK\" shows the site on page one."
+  },
+  {
+   "title": "No llms.txt",
+   "severity": "Low",
+   "description": "/llms.txt returns 404. It is optional and Google ignores it, but it is a cheap way to tell assistants what the site is.",
+   "recommendation": "Squarespace cannot host a root text file directly; skip this unless you move platform.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Not applicable on Squarespace."
+  },
+  {
+   "title": "Articles are not built to be quoted",
+   "severity": "Medium",
+   "description": "Guides such as the heatless curls and meditation pieces compete with woman&home and Marie Claire. Those open with a direct answer and a summary list; a short answer box at the top of each guide is what assistants and featured snippets lift.",
+   "recommendation": "Open each how-to with a two or three sentence answer and a bulleted summary of the steps.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Each guide starts with a summary block."
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "name": "Schema / Structured Data",
+ "score": 50,
+ "weight": 10,
+ "what_works": [
+  "Article markup on every post with headline, dates, author and publisher",
+  "Product and Offer markup on the issue page",
+  "Organization markup lists Instagram, TikTok and Facebook profiles"
+ ],
+ "findings": [
+  {
+   "title": "The site declares itself a local business with a street address, mobile number and opening hours",
+   "severity": "High",
+   "description": "Every page carries LocalBusiness markup with a street address, a mobile number and shop opening hours, and Organization markup repeats the address and number. This comes from Squarespace's Business Information settings. A digital magazine is not a walk-in business, and if this is a home address it is being published to every crawler.",
+   "recommendation": "In Squarespace, Settings, Business Information: clear the address, phone and opening hours unless you want them public. That removes the LocalBusiness block.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "View source shows no LocalBusiness block and no street address."
+  },
+  {
+   "title": "Article author is plain text and the image URL uses http",
+   "severity": "Medium",
+   "description": "\"author\" is a bare name instead of a Person, so it cannot be tied to a profile, and \"image\" starts with http://. Google's article guidelines ask for a Person or Organization author with a URL.",
+   "recommendation": "Once author pages exist, add the snippet in fixes/02-article-schema.jsonld through per-post code injection, or use a Squarespace SEO plugin that outputs Person authors.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "Rich Results Test shows the author as a Person with a URL."
+  },
+  {
+   "title": "WebSite description is empty and there are no breadcrumbs",
+   "severity": "Low",
+   "description": "The WebSite block has \"description\":\"\" and no page has BreadcrumbList.",
+   "recommendation": "Fill in the site description under Settings, SEO.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "WebSite block has a description."
+  }
+ ]
+}

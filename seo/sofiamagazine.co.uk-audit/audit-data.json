@@ -1,0 +1,1034 @@
+{
+ "meta": {
+  "domain": "sofiamagazine.co.uk",
+  "url": "https://www.sofiamagazine.co.uk/",
+  "audit_date": "2026-12-27",
+  "pages_crawled": 17,
+  "html_pages": 17,
+  "sitemap_urls": 47,
+  "data_sources": [
+   "render_page",
+   "sitemap_discovery",
+   "page_checks",
+   "content_quality",
+   "Playwright (lab render, mobile)",
+   "WebSearch"
+  ],
+  "unavailable": [
+   "Full link crawl (rate-limited)",
+   "GSC",
+   "GA4",
+   "CrUX",
+   "PageSpeed Insights",
+   "DataForSEO",
+   "Backlink data"
+  ]
+ },
+ "summary": {
+  "health_score": 66,
+  "business_type": "Publisher: UK digital lifestyle magazine for young women, with free articles and a paid seasonal issue subscription (Squarespace)",
+  "top_findings": [
+   "Every page publishes a street address, mobile number and shop opening hours as local-business markup",
+   "Most article images have empty alt text",
+   "The About page has 18 words and writers have no profile pages",
+   "Two articles sit on random-string URLs and two menu folders are still called \"new-dropdown\"",
+   "The brand does not surface in a web search for its own name"
+  ],
+  "quick_wins": [
+   "Clear Business Information if the address should not be public",
+   "Rename the two random article URLs",
+   "Rename the placeholder menu folders",
+   "Fix the Winter Issue month",
+   "Write the About page"
+  ]
+ },
+ "categories": [
+  {
+   "name": "Technical SEO",
+   "score": 74,
+   "weight": 22,
+   "what_works": [
+    "HTTPS with HSTS; http and non-www both reach https://www.sofiamagazine.co.uk/ in a single 301",
+    "robots.txt and sitemap.xml are valid; the sitemap lists 47 URLs and 146 images",
+    "Every page checked has a self-referencing canonical and lang=\"en-GB\"",
+    "Content is in the HTML without JavaScript",
+    "/home canonicalises to the homepage"
+   ],
+   "findings": [
+    {
+     "title": "Two articles are published on random-string URLs",
+     "severity": "High",
+     "description": "The sitemap lists /all-articles/ycrhz94609ezdll4za627q7aow2o39 and /all-articles/89rra34ho1igf11s4e7p1qzx0fpla1. These are Squarespace auto-generated slugs that were never edited, so the URL carries no keyword and looks untrustworthy in results.",
+     "recommendation": "Edit the URL slug of both posts in Squarespace to a readable one and add a URL mapping (Settings, Developer Tools, URL Mappings) from the old slug to the new one with a 301.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Both old URLs 301 to readable URLs; the sitemap lists only readable slugs."
+    },
+    {
+     "title": "Homepage HTML is 2.4 MB uncompressed, 2 MB of it whitespace",
+     "severity": "Medium",
+     "description": "The homepage is 2,456,381 bytes before compression (102 KB over the wire). About 1.99 MB is runs of spaces inside Squarespace style attributes, mostly in the header and menu. Googlebot reads the first 2 MB of uncompressed HTML: the main content starts at byte 976,000 and \"Recent Articles\" at 1.68 MB, so the lower sections and footer fall outside what Google reads. Three other pages are heavy too: one article is 1.42 MB, another 0.9 MB, and /contact 0.8 MB.",
+     "recommendation": "Simplify the header: the two folder menus (see the next finding) and per-block style overrides are what inflate it. Rebuild the navigation with fewer nested dropdowns and re-save the homepage sections, then re-measure.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "curl -s https://www.sofiamagazine.co.uk/ | wc -c returns under 2,000,000."
+    },
+    {
+     "title": "Placeholder navigation folders are live",
+     "severity": "Medium",
+     "description": "The homepage links to /new-dropdown and /new-dropdown-1. These are the default names Squarespace gives a new navigation folder, so the folder URLs were never set.",
+     "recommendation": "Rename both folders and their URL slugs to what they contain (for example /sections and /read).",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "No link on the homepage contains \"new-dropdown\"."
+    },
+    {
+     "title": "Each category exists at two URLs",
+     "severity": "Low",
+     "description": "/beauty, /fashion, /wellbeing and /lifestyle are in the sitemap alongside /all-articles/category/Beauty and the other category filters. Both sets list the same articles.",
+     "recommendation": "Keep the designed pages (/beauty and so on) as the ones you link to, and point category labels on articles at them.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Article category labels link to /beauty style URLs."
+    },
+    {
+     "title": "The site rate-limits visitors after a handful of quick requests",
+     "severity": "Info",
+     "description": "During this audit Squarespace returned 429 Too Many Requests after about five page requests in a row, and again at one request every 25 seconds. This limited the audit to 17 of 48 pages. Search engine crawlers are normally exempt, so it is not reported as a defect.",
+     "recommendation": "No action. If Search Console ever shows 429 crawl errors, raise it with Squarespace support.",
+     "effort": "Low",
+     "surface": "Off-Site Accounts",
+     "verify_check": "Search Console crawl stats show no 429 responses."
+    }
+   ]
+  },
+  {
+   "name": "Content Quality",
+   "score": 70,
+   "weight": 23,
+   "what_works": [
+    "Articles are 770 to 1,340 words with named authors and publication dates",
+    "Content-quality check scores 81 to 94 with no filler or AI-pattern flags",
+    "Steady cadence: roughly one article a week since August 2026",
+    "Clear free and paid offer (£24.99 a year, or £9.99 an issue)"
+   ],
+   "findings": [
+    {
+     "title": "The About page has 18 words of text",
+     "severity": "High",
+     "description": "/about is titled \"Meet the Founders\" but the readable text is one sentence and two buttons. For a magazine, who writes it is the main trust signal for readers, search engines and advertisers.",
+     "recommendation": "Write the founders' story as text on the page: who they are, why Sofia exists, relevant experience, and how to contact the editors.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "/about has at least 300 words and names each founder."
+    },
+    {
+     "title": "Authors have no profile pages",
+     "severity": "Medium",
+     "description": "Articles name Viktoria Velkova and Carys Crandon, but the names are not linked and there is no page for either writer.",
+     "recommendation": "Create a short page per writer (photo, bio, areas covered, links) and link each byline to it.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Every article byline links to an author page."
+    },
+    {
+     "title": "Issue and plan pages say very little",
+     "severity": "Medium",
+     "description": "The Winter Issue product page has 21 words: no description of what is in the issue. /seasonal-issues has 103 words. The Plans page has an FAQ heading with no questions under it in the page source.",
+     "recommendation": "Add a contents summary to each issue page (the features, the 18 articles, who it is for) and write out the FAQ answers as text.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Issue page has at least 150 words; FAQ shows at least four questions."
+    }
+   ]
+  },
+  {
+   "name": "On-Page SEO",
+   "score": 72,
+   "weight": 20,
+   "what_works": [
+    "Unique, well-written titles between 30 and 60 characters on almost every page",
+    "Every page has a meta description and Open Graph tags",
+    "Article titles are rewritten for search rather than copied from the headline"
+   ],
+   "findings": [
+    {
+     "title": "The Winter Issue page contradicts itself",
+     "severity": "Medium",
+     "description": "The title tag and URL say \"Winter Issue December 2026\"; the heading on the page says \"Winter Issue | January 2027\".",
+     "recommendation": "Decide which is right and make the title, URL and heading match.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Title, URL and H1 show the same month."
+    },
+    {
+     "title": "/all-articles has 21 H1 headings; the homepage has 3",
+     "severity": "Medium",
+     "description": "Every article card on the index is marked up as an H1, and the homepage marquee repeats \"Winter Issue\" as H1 twice.",
+     "recommendation": "Set card titles to H2 or H3 in the block settings and change the marquee text to a non-heading style.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Each page has one H1."
+    },
+    {
+     "title": "Several meta descriptions are too short to sell the click",
+     "severity": "Low",
+     "description": "Examples: \"Want to know how to meditate at home? Read our tips!\" (52 characters) and \"Here are some of our top tips for organising your week!\" (55).",
+     "recommendation": "Extend to 120 to 155 characters and say what the reader will get. Drafts are in fixes/04-titles-and-descriptions.csv.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Descriptions are 120 to 160 characters."
+    },
+    {
+     "title": "Generic titles on About and Contact",
+     "severity": "Low",
+     "description": "\"About | Sofia Magazine\" (22 characters) and \"Contact | Sofia Magazine\" (24).",
+     "recommendation": "Use the drafts in fixes/04-titles-and-descriptions.csv.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Both titles over 30 characters."
+    }
+   ]
+  },
+  {
+   "name": "Schema / Structured Data",
+   "score": 50,
+   "weight": 10,
+   "what_works": [
+    "Article markup on every post with headline, dates, author and publisher",
+    "Product and Offer markup on the issue page",
+    "Organization markup lists Instagram, TikTok and Facebook profiles"
+   ],
+   "findings": [
+    {
+     "title": "The site declares itself a local business with a street address, mobile number and opening hours",
+     "severity": "High",
+     "description": "Every page carries LocalBusiness markup with a street address, a mobile number and shop opening hours, and Organization markup repeats the address and number. This comes from Squarespace's Business Information settings. A digital magazine is not a walk-in business, and if this is a home address it is being published to every crawler.",
+     "recommendation": "In Squarespace, Settings, Business Information: clear the address, phone and opening hours unless you want them public. That removes the LocalBusiness block.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "View source shows no LocalBusiness block and no street address."
+    },
+    {
+     "title": "Article author is plain text and the image URL uses http",
+     "severity": "Medium",
+     "description": "\"author\" is a bare name instead of a Person, so it cannot be tied to a profile, and \"image\" starts with http://. Google's article guidelines ask for a Person or Organization author with a URL.",
+     "recommendation": "Once author pages exist, add the snippet in fixes/02-article-schema.jsonld through per-post code injection, or use a Squarespace SEO plugin that outputs Person authors.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Rich Results Test shows the author as a Person with a URL."
+    },
+    {
+     "title": "WebSite description is empty and there are no breadcrumbs",
+     "severity": "Low",
+     "description": "The WebSite block has \"description\":\"\" and no page has BreadcrumbList.",
+     "recommendation": "Fill in the site description under Settings, SEO.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "WebSite block has a description."
+    }
+   ]
+  },
+  {
+   "name": "Performance (CWV)",
+   "score": 60,
+   "weight": 10,
+   "what_works": [
+    "Lab render on mobile: LCP 0.9 s, CLS 0.00 (unthrottled, data-centre connection)",
+    "HTML is gzip-compressed: 102 KB over the wire for the homepage",
+    "No horizontal scroll at 412 px"
+   ],
+   "findings": [
+    {
+     "title": "The homepage makes 114 requests",
+     "severity": "Medium",
+     "description": "One mobile load triggered 114 network requests. On a slow phone connection that is what will decide real loading speed, more than the numbers above.",
+     "recommendation": "Remove unused blocks, fonts and embeds from the homepage; check the result in PageSpeed Insights.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "PageSpeed Insights mobile LCP under 2.5 s."
+    },
+    {
+     "title": "The first image on articles is lazy-loaded and many images have no dimensions",
+     "severity": "Medium",
+     "description": "On all nine articles checked the first image has loading=\"lazy\", which delays the largest element, and three or more images per page have no width and height, which lets the layout jump.",
+     "recommendation": "Squarespace sets this per block: use an image block for the lead image (not a gallery or summary block) and avoid custom code images without dimensions.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Lead image has no loading=\"lazy\" attribute."
+    },
+    {
+     "title": "No field data",
+     "severity": "Info",
+     "description": "PageSpeed Insights and CrUX were not available, so real-user Core Web Vitals are unmeasured.",
+     "recommendation": "Check the Core Web Vitals report in Search Console.",
+     "effort": "Low",
+     "surface": "Off-Site Accounts",
+     "verify_check": "Search Console shows \"Good\" URLs."
+    }
+   ]
+  },
+  {
+   "name": "AI Search Readiness",
+   "score": 55,
+   "weight": 10,
+   "what_works": [
+    "robots.txt names the AI crawlers but applies only the standard Squarespace rules to them, so none is blocked",
+    "Articles are server-rendered and readable without JavaScript",
+    "Named authors and dates on every article"
+   ],
+   "findings": [
+    {
+     "title": "The brand does not surface in search",
+     "severity": "High",
+     "description": "A web search for \"Sofia Magazine\" UK digital lifestyle magazine returned woman&home, Stylist, SheerLuxe and Quine, and the search summary said it could not confirm the publication exists. The name also collides with the city and the given name.",
+     "recommendation": "Build the entity: a Google Business Profile is not suitable, so use a LinkedIn company page, Pinterest (already part of the product), a Feedspot UK women's magazines submission, and guest features that link back with the full name \"Sofia Magazine\".",
+     "effort": "Medium",
+     "surface": "Off-Site Accounts",
+     "verify_check": "A search for \"Sofia Magazine UK\" shows the site on page one."
+    },
+    {
+     "title": "No llms.txt",
+     "severity": "Low",
+     "description": "/llms.txt returns 404. It is optional and Google ignores it, but it is a cheap way to tell assistants what the site is.",
+     "recommendation": "Squarespace cannot host a root text file directly; skip this unless you move platform.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Not applicable on Squarespace."
+    },
+    {
+     "title": "Articles are not built to be quoted",
+     "severity": "Medium",
+     "description": "Guides such as the heatless curls and meditation pieces compete with woman&home and Marie Claire. Those open with a direct answer and a summary list; a short answer box at the top of each guide is what assistants and featured snippets lift.",
+     "recommendation": "Open each how-to with a two or three sentence answer and a bulleted summary of the steps.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Each guide starts with a summary block."
+    }
+   ]
+  },
+  {
+   "name": "Images",
+   "score": 50,
+   "weight": 5,
+   "what_works": [
+    "Images are served from the Squarespace CDN with responsive sizes",
+    "The image sitemap lists 146 images"
+   ],
+   "findings": [
+    {
+     "title": "Most article images have empty alt text",
+     "severity": "High",
+     "description": "On the nine articles checked, five or six of the seven or eight images on each page have alt=\"\". For beauty and fashion content, image search is a real traffic source and this gives it nothing to work with.",
+     "recommendation": "Add a descriptive alt to every content image (what is shown, plus the product or look name).",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "page_checks reports zero empty alts on content images."
+    },
+    {
+     "title": "The issue cover uses its filename as alt text",
+     "severity": "Low",
+     "description": "The Winter Issue cover has alt \"Sofia Magazine (1).png\".",
+     "recommendation": "Change it to describe the cover, for example \"Sofia Magazine Winter Issue cover\".",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Alt text contains no \".png\"."
+    },
+    {
+     "title": "The social share image is a 500 px logo on an http URL",
+     "severity": "Low",
+     "description": "og:image on the homepage is a 500 by 500 logo served from http://.",
+     "recommendation": "Upload a 1200 by 630 social sharing image under Settings, Social Sharing.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "og:image is https and at least 1200 px wide."
+    }
+   ]
+  }
+ ],
+ "keyword_opportunities": {
+  "data_source": "WebSearch (zero-paid-tool fallback) + article topics from the sitemap",
+  "note": "Search volume, difficulty and position are unmeasured. WebSearch uses a US index, so UK rankings are not confirmed.",
+  "items": [
+   {
+    "keyword": "overnight heatless curls",
+    "cluster": "Hair",
+    "intent": "Informational",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed (WebSearch, US index)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/the-best-way-to-do-overnight-heatless-curls"
+   },
+   {
+    "keyword": "heatless curls for short hair",
+    "cluster": "Hair",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Create follow-up post",
+    "target_url": "https://www.sofiamagazine.co.uk/beauty"
+   },
+   {
+    "keyword": "do hair oils help hair growth",
+    "cluster": "Hair",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/i-did-the-research-do-hair-oils-really-help-growth"
+   },
+   {
+    "keyword": "rebeauty app",
+    "cluster": "Beauty news",
+    "intent": "Navigational",
+    "est_difficulty": "Low (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed (WebSearch, US index)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/rebeauty-the-app-turning-your-unused-beauty-products-into-charity-donations"
+   },
+   {
+    "keyword": "korean skincare products uk",
+    "cluster": "Skincare",
+    "intent": "Commercial",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/must-have-korean-skincare-products"
+   },
+   {
+    "keyword": "affordable makeup dupes uk",
+    "cluster": "Makeup",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/7-best-affordable-dupes-for-high-end-makeup"
+   },
+   {
+    "keyword": "affordable brands that are not fast fashion",
+    "cluster": "Fashion",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/7-affordable-brands-that-are-not-fast-fashion"
+   },
+   {
+    "keyword": "autumn capsule wardrobe on a budget",
+    "cluster": "Fashion",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/how-to-easily-build-an-autumn-capsule-wardrobe-on-a-budget"
+   },
+   {
+    "keyword": "winter capsule wardrobe uk",
+    "cluster": "Fashion",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Create seasonal post",
+    "target_url": "https://www.sofiamagazine.co.uk/fashion"
+   },
+   {
+    "keyword": "press tour outfits explained",
+    "cluster": "Fashion",
+    "intent": "Informational",
+    "est_difficulty": "Low (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Build the \"Dressed in Reference\" series into a hub",
+    "target_url": "https://www.sofiamagazine.co.uk/fashion"
+   },
+   {
+    "keyword": "how to meditate at home for beginners",
+    "cluster": "Wellbeing",
+    "intent": "Informational",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Low",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/how-to-meditate-at-home"
+   },
+   {
+    "keyword": "how to regulate your nervous system",
+    "cluster": "Wellbeing",
+    "intent": "Informational",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/how-to-regulate-your-nervous-system-when-busy"
+   },
+   {
+    "keyword": "graduate cv tips uk",
+    "cluster": "Lifestyle",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/our-top-graduate-cv-tips-to-help-you-stand-out"
+   },
+   {
+    "keyword": "how to start decluttering when overwhelmed",
+    "cluster": "Lifestyle",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/how-to-start-decluttering-your-home-when-overwhelmed"
+   },
+   {
+    "keyword": "digital magazine subscription for women uk",
+    "cluster": "Brand offer",
+    "intent": "Commercial",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed (WebSearch, US index)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.sofiamagazine.co.uk/plans"
+   },
+   {
+    "keyword": "sofia magazine",
+    "cluster": "Brand",
+    "intent": "Navigational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed in results (WebSearch)",
+    "serp_features": [],
+    "recommended_action": "Build off-site profiles",
+    "target_url": "https://www.sofiamagazine.co.uk/"
+   }
+  ]
+ },
+ "paa_and_questions": {
+  "data_source": "Question-mining fallback (live Google PAA box hidden in WebSearch)",
+  "items": [
+   {
+    "question": "What is the best way to do heatless curls overnight?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "TOFU",
+    "answered_on_site": true,
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/the-best-way-to-do-overnight-heatless-curls",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "Do heatless curls work on short or fine hair?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "TOFU",
+    "answered_on_site": false,
+    "target_url": "https://www.sofiamagazine.co.uk/beauty",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "What is the Rebeauty app and how does it work?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "TOFU",
+    "answered_on_site": true,
+    "target_url": "https://www.sofiamagazine.co.uk/all-articles/rebeauty-the-app-turning-your-unused-beauty-products-into-charity-donations",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "What is in each issue of Sofia Magazine?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "BOFU",
+    "answered_on_site": false,
+    "target_url": "https://www.sofiamagazine.co.uk/seasonal-issues",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "How much does a Sofia subscription cost?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "BOFU",
+    "answered_on_site": true,
+    "target_url": "https://www.sofiamagazine.co.uk/plans",
+    "serp_format": "Comparison table"
+   },
+   {
+    "question": "Who writes Sofia Magazine?",
+    "source_type": "inferred_question",
+    "intent": "Navigational",
+    "funnel_stage": "MOFU",
+    "answered_on_site": false,
+    "target_url": "https://www.sofiamagazine.co.uk/about",
+    "serp_format": "Direct answer block"
+   }
+  ]
+ },
+ "competitor_comparison": {
+  "selection_method": "Sites observed in WebSearch results for the brand category and one article query",
+  "competitors": [
+   "womanandhome.com",
+   "sheerluxe.com",
+   "whowhatwear.com"
+  ],
+  "dimensions": [
+   {
+    "dimension": "Named writers with profiles",
+    "your_site": "Names on articles, no profile pages",
+    "competitors": "Author pages with bios and credentials",
+    "winner": "Competitors"
+   },
+   {
+    "dimension": "How-to format",
+    "your_site": "Narrative articles of 770 to 1,340 words",
+    "competitors": "\"Tried and tested\" framing with summary lists up top",
+    "winner": "Competitors"
+   },
+   {
+    "dimension": "Image alt text",
+    "your_site": "Mostly empty",
+    "competitors": "Not measured",
+    "winner": "Not measured"
+   },
+   {
+    "dimension": "Niche",
+    "your_site": "Young women, weekly free article plus seasonal issue",
+    "competitors": "Broad, high-volume publishing",
+    "winner": "Your site (focus)"
+   }
+  ]
+ },
+ "content_gaps": [
+  {
+   "topic": "Founders and writers",
+   "gap_type": "Missing proof",
+   "funnel_stage": "MOFU",
+   "why_it_matters": "The About page has 18 words and there are no author pages",
+   "recommended_format": "Guide",
+   "priority": "High",
+   "effort": "Low"
+  },
+  {
+   "topic": "What is inside each issue",
+   "gap_type": "Thin coverage",
+   "funnel_stage": "BOFU",
+   "why_it_matters": "The page that takes payment has 21 words",
+   "recommended_format": "Comparison page",
+   "priority": "High",
+   "effort": "Low"
+  },
+  {
+   "topic": "Series hubs (for example Dressed in Reference)",
+   "gap_type": "Missing page",
+   "funnel_stage": "TOFU",
+   "why_it_matters": "Two press-tour pieces exist with nothing grouping them; a hub earns links and return visits",
+   "recommended_format": "Guide",
+   "priority": "Medium",
+   "effort": "Low"
+  },
+  {
+   "topic": "Seasonal follow-ups to posts that work",
+   "gap_type": "Thin coverage",
+   "funnel_stage": "TOFU",
+   "why_it_matters": "Autumn capsule wardrobe exists; winter and spring versions do not",
+   "recommended_format": "Guide",
+   "priority": "Medium",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Advertise with us",
+   "gap_type": "Missing page",
+   "funnel_stage": "BOFU",
+   "why_it_matters": "The contact description invites advertisers but there is no page with audience numbers",
+   "recommended_format": "Guide",
+   "priority": "Medium",
+   "effort": "Low"
+  }
+ ],
+ "ai_readiness": {
+  "summary": "AI crawlers can read the site and articles are well structured, but the brand has no footprint outside its own social profiles.",
+  "score": 55,
+  "citability_score": null,
+  "agentic_fraction": "Not measured",
+  "llms_txt": "Missing",
+  "crawlers": {
+   "AI crawlers (GPTBot, ClaudeBot, Google-Extended and others)": "Allowed: grouped with * under standard Squarespace rules"
+  }
+ },
+ "assistant_visibility": {
+  "tested_date": "2026-12-27",
+  "recheck_date": "2027-01-26",
+  "method": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "disclaimer": "Point-in-time directional snapshot from a US web index; results vary by engine, session and location.",
+  "queries": [
+   {
+    "query": "\"Sofia Magazine\" UK digital lifestyle magazine for women sofiamagazine.co.uk",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "womanandhome.com",
+     "dcthomson.co.uk (Stylist)",
+     "sheerluxe.com",
+     "magazine.feedspot.com"
+    ],
+    "factual_errors": "Search summary could not confirm the publication exists"
+   },
+   {
+    "query": "best way to do overnight heatless curls",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "womanandhome.com",
+     "marieclaire.com",
+     "whowhatwear.com",
+     "bustle.com"
+    ],
+    "factual_errors": "None"
+   },
+   {
+    "query": "Rebeauty app unused beauty products charity",
+    "query_type": "Use-Case",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "eluxemagazine.com",
+     "beautybanks.org.uk",
+     "dazeddigital.com"
+    ],
+    "factual_errors": "None"
+   }
+  ]
+ },
+ "offsite_entity": {
+  "canonical_name": "Sofia Magazine",
+  "alternate_names": [
+   "Sofia"
+  ],
+  "profiles": [
+   {
+    "platform": "Instagram",
+    "url": "https://www.instagram.com/sofiamagazine.co.uk/",
+    "links_to_site": null,
+    "name_match": "Exact",
+    "facts_status": "Not checked",
+    "notes": "Listed in the site's Organization markup; profile not fetched"
+   },
+   {
+    "platform": "TikTok",
+    "url": "https://www.tiktok.com/@sofiamagazine.co.uk",
+    "links_to_site": null,
+    "name_match": "Exact",
+    "facts_status": "Not checked",
+    "notes": "Listed in the site's Organization markup; profile not fetched"
+   }
+  ],
+  "fact_contradictions": [
+   "Winter Issue: title and URL say December 2026, the page heading says January 2027",
+   "Markup describes a local business with opening hours; the site describes a digital publication"
+  ]
+ },
+ "fix_kit": {
+  "fixes_dir": "fixes/",
+  "unconfirmed_facts": [
+   "TO CONFIRM: whether the address, phone number and opening hours in Business Information are meant to be public",
+   "TO CONFIRM: Winter Issue month (December 2026 or January 2027)",
+   "TO CONFIRM: founder and writer bios",
+   "TO CONFIRM: draft meta descriptions match what each article covers",
+   "TO CONFIRM: the real topics of the two random-slug articles, to choose their new URLs"
+  ],
+  "files": [
+   {
+    "filename": "01-organization-schema.jsonld",
+    "type": "jsonld",
+    "title": "Organization JSON-LD without address or phone",
+    "target": "Reference: what the block should look like after clearing Business Information",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": true
+   },
+   {
+    "filename": "02-article-schema.jsonld",
+    "type": "jsonld",
+    "title": "Article JSON-LD with a Person author",
+    "target": "Per-post code injection, once author pages exist",
+    "impact": "Medium",
+    "effort": "Medium",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "04-titles-and-descriptions.csv",
+    "type": "csv",
+    "title": "Draft titles and descriptions",
+    "target": "Page and post SEO settings in Squarespace",
+    "impact": "Medium",
+    "effort": "Low",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "05-copy-and-offsite.md",
+    "type": "md",
+    "title": "Squarespace click-path for each fix and off-site list",
+    "target": "Squarespace admin and external profiles",
+    "impact": "High",
+    "effort": "Medium",
+    "ready_to_paste": false
+   }
+  ]
+ },
+ "supplementary": {
+  "backlinks": {
+   "status": "Not measured"
+  },
+  "sxo": {
+   "note": "Article pages match informational intent well. The paid pages (issue, plans) do not answer \"what do I get\" before asking for payment."
+  },
+  "visual_mobile": {
+   "horizontal_scroll": false,
+   "small_tap_targets": 9,
+   "note": "Mobile render at 412 px fits the screen. Nine links or buttons are under 24 px in one dimension."
+  }
+ },
+ "limitations": [
+  "Partial audit: Squarespace rate-limited requests, so 17 of 48 pages were fetched (homepage, article index, 9 articles, 6 key pages, /home). Site-wide counts are lower bounds.",
+  "The automated link crawl was blocked by the rate limit; internal linking and orphan pages were not measured.",
+  "404 handling was not verified (the test request was rate-limited).",
+  "Only a mobile screenshot was captured; the desktop render hit the rate limit.",
+  "No Search Console, GA4, CrUX, PageSpeed Insights or backlink data.",
+  "WebSearch uses a US index, so UK rankings are unconfirmed."
+ ],
+ "recheck": {
+  "target_date": "2027-01-26",
+  "checks": [
+   "Re-run the three search queries plus \"sofia magazine uk\"",
+   "Full 48-page crawl at a slow rate",
+   "No LocalBusiness block in page source",
+   "Empty-alt count on the five newest articles",
+   "Rich Results Test on one article"
+  ]
+ },
+ "action_plan": {
+  "phases": [
+   {
+    "name": "Phase 1: Critical Fixes",
+    "timeframe": "Week 1",
+    "items": [
+     {
+      "title": "Clear address, phone and hours from Business Information if not meant to be public",
+      "priority": "High",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "No LocalBusiness block in page source"
+     },
+     {
+      "title": "Give the two random-slug articles readable URLs with 301s",
+      "priority": "High",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Old URLs redirect"
+     },
+     {
+      "title": "Rename the /new-dropdown navigation folders",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "No \"new-dropdown\" links"
+     },
+     {
+      "title": "Fix the Winter Issue month mismatch",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Title, URL and H1 agree"
+     },
+     {
+      "title": "Write the About page",
+      "priority": "High",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "300 words or more, founders named"
+     },
+     {
+      "title": "Reduce H1s on /all-articles and the homepage to one",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "One H1 per page"
+     }
+    ]
+   },
+   {
+    "name": "Phase 2: High-Impact Improvements",
+    "timeframe": "Weeks 2-3",
+    "items": [
+     {
+      "title": "Add alt text to all article images, newest first",
+      "priority": "High",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "No empty alts on content images"
+     },
+     {
+      "title": "Create author pages and link bylines",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Bylines link to profiles"
+     },
+     {
+      "title": "Describe each issue on its product page and write out the Plans FAQ",
+      "priority": "High",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "150 words or more per issue page"
+     },
+     {
+      "title": "Lengthen the short meta descriptions",
+      "priority": "Low",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "120 to 160 characters"
+     },
+     {
+      "title": "Upload a 1200 by 630 social share image",
+      "priority": "Low",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "og:image is https and large"
+     }
+    ]
+   },
+   {
+    "name": "Phase 3: Content & Authority",
+    "timeframe": "Month 2",
+    "items": [
+     {
+      "title": "Simplify the header to bring homepage HTML under 2 MB",
+      "priority": "Medium",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "Homepage under 2,000,000 bytes"
+     },
+     {
+      "title": "Add an answer summary to the top of each how-to article",
+      "priority": "Medium",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "Summary block on each guide"
+     },
+     {
+      "title": "Build series hubs and seasonal follow-ups from the keyword table",
+      "priority": "Medium",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "Hub pages live"
+     },
+     {
+      "title": "Off-site: LinkedIn page, Feedspot submission, guest features",
+      "priority": "High",
+      "effort": "Medium",
+      "surface": "Off-Site Accounts",
+      "verify_check": "Brand search shows the site"
+     }
+    ]
+   },
+   {
+    "name": "Phase 4: Monitoring & Iteration",
+    "timeframe": "Ongoing",
+    "items": [
+     {
+      "title": "Verify Search Console and review queries monthly",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Off-Site Accounts",
+      "verify_check": "Property verified"
+     },
+     {
+      "title": "Re-run the audit on 2027-01-26, crawling all 48 pages",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Off-Site Accounts",
+      "verify_check": "Health score above 78"
+     }
+    ]
+   }
+  ]
+ },
+ "artifacts": {
+  "findings_dir": "findings/",
+  "screenshots_dir": "screenshots/",
+  "fixes_dir": "fixes/"
+ }
+}

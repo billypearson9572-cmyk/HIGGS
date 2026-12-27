@@ -1,0 +1,38 @@
+{
+ "name": "Images",
+ "score": 50,
+ "weight": 5,
+ "what_works": [
+  "Images are served from the Squarespace CDN with responsive sizes",
+  "The image sitemap lists 146 images"
+ ],
+ "findings": [
+  {
+   "title": "Most article images have empty alt text",
+   "severity": "High",
+   "description": "On the nine articles checked, five or six of the seven or eight images on each page have alt=\"\". For beauty and fashion content, image search is a real traffic source and this gives it nothing to work with.",
+   "recommendation": "Add a descriptive alt to every content image (what is shown, plus the product or look name).",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "page_checks reports zero empty alts on content images."
+  },
+  {
+   "title": "The issue cover uses its filename as alt text",
+   "severity": "Low",
+   "description": "The Winter Issue cover has alt \"Sofia Magazine (1).png\".",
+   "recommendation": "Change it to describe the cover, for example \"Sofia Magazine Winter Issue cover\".",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Alt text contains no \".png\"."
+  },
+  {
+   "title": "The social share image is a 500 px logo on an http URL",
+   "severity": "Low",
+   "description": "og:image on the homepage is a 500 by 500 logo served from http://.",
+   "recommendation": "Upload a 1200 by 630 social sharing image under Settings, Social Sharing.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "og:image is https and at least 1200 px wide."
+  }
+ ]
+}

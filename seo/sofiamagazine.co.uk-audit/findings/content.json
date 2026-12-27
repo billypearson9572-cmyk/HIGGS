@@ -1,0 +1,40 @@
+{
+ "name": "Content Quality",
+ "score": 70,
+ "weight": 23,
+ "what_works": [
+  "Articles are 770 to 1,340 words with named authors and publication dates",
+  "Content-quality check scores 81 to 94 with no filler or AI-pattern flags",
+  "Steady cadence: roughly one article a week since August 2026",
+  "Clear free and paid offer (£24.99 a year, or £9.99 an issue)"
+ ],
+ "findings": [
+  {
+   "title": "The About page has 18 words of text",
+   "severity": "High",
+   "description": "/about is titled \"Meet the Founders\" but the readable text is one sentence and two buttons. For a magazine, who writes it is the main trust signal for readers, search engines and advertisers.",
+   "recommendation": "Write the founders' story as text on the page: who they are, why Sofia exists, relevant experience, and how to contact the editors.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "/about has at least 300 words and names each founder."
+  },
+  {
+   "title": "Authors have no profile pages",
+   "severity": "Medium",
+   "description": "Articles name Viktoria Velkova and Carys Crandon, but the names are not linked and there is no page for either writer.",
+   "recommendation": "Create a short page per writer (photo, bio, areas covered, links) and link each byline to it.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Every article byline links to an author page."
+  },
+  {
+   "title": "Issue and plan pages say very little",
+   "severity": "Medium",
+   "description": "The Winter Issue product page has 21 words: no description of what is in the issue. /seasonal-issues has 103 words. The Plans page has an FAQ heading with no questions under it in the page source.",
+   "recommendation": "Add a contents summary to each issue page (the features, the 18 articles, who it is for) and write out the FAQ answers as text.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Issue page has at least 150 words; FAQ shows at least four questions."
+  }
+ ]
+}

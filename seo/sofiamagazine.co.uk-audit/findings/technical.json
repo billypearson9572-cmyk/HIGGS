@@ -1,0 +1,59 @@
+{
+ "name": "Technical SEO",
+ "score": 74,
+ "weight": 22,
+ "what_works": [
+  "HTTPS with HSTS; http and non-www both reach https://www.sofiamagazine.co.uk/ in a single 301",
+  "robots.txt and sitemap.xml are valid; the sitemap lists 47 URLs and 146 images",
+  "Every page checked has a self-referencing canonical and lang=\"en-GB\"",
+  "Content is in the HTML without JavaScript",
+  "/home canonicalises to the homepage"
+ ],
+ "findings": [
+  {
+   "title": "Two articles are published on random-string URLs",
+   "severity": "High",
+   "description": "The sitemap lists /all-articles/ycrhz94609ezdll4za627q7aow2o39 and /all-articles/89rra34ho1igf11s4e7p1qzx0fpla1. These are Squarespace auto-generated slugs that were never edited, so the URL carries no keyword and looks untrustworthy in results.",
+   "recommendation": "Edit the URL slug of both posts in Squarespace to a readable one and add a URL mapping (Settings, Developer Tools, URL Mappings) from the old slug to the new one with a 301.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Both old URLs 301 to readable URLs; the sitemap lists only readable slugs."
+  },
+  {
+   "title": "Homepage HTML is 2.4 MB uncompressed, 2 MB of it whitespace",
+   "severity": "Medium",
+   "description": "The homepage is 2,456,381 bytes before compression (102 KB over the wire). About 1.99 MB is runs of spaces inside Squarespace style attributes, mostly in the header and menu. Googlebot reads the first 2 MB of uncompressed HTML: the main content starts at byte 976,000 and \"Recent Articles\" at 1.68 MB, so the lower sections and footer fall outside what Google reads. Three other pages are heavy too: one article is 1.42 MB, another 0.9 MB, and /contact 0.8 MB.",
+   "recommendation": "Simplify the header: the two folder menus (see the next finding) and per-block style overrides are what inflate it. Rebuild the navigation with fewer nested dropdowns and re-save the homepage sections, then re-measure.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "curl -s https://www.sofiamagazine.co.uk/ | wc -c returns under 2,000,000."
+  },
+  {
+   "title": "Placeholder navigation folders are live",
+   "severity": "Medium",
+   "description": "The homepage links to /new-dropdown and /new-dropdown-1. These are the default names Squarespace gives a new navigation folder, so the folder URLs were never set.",
+   "recommendation": "Rename both folders and their URL slugs to what they contain (for example /sections and /read).",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "No link on the homepage contains \"new-dropdown\"."
+  },
+  {
+   "title": "Each category exists at two URLs",
+   "severity": "Low",
+   "description": "/beauty, /fashion, /wellbeing and /lifestyle are in the sitemap alongside /all-articles/category/Beauty and the other category filters. Both sets list the same articles.",
+   "recommendation": "Keep the designed pages (/beauty and so on) as the ones you link to, and point category labels on articles at them.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Article category labels link to /beauty style URLs."
+  },
+  {
+   "title": "The site rate-limits visitors after a handful of quick requests",
+   "severity": "Info",
+   "description": "During this audit Squarespace returned 429 Too Many Requests after about five page requests in a row, and again at one request every 25 seconds. This limited the audit to 17 of 48 pages. Search engine crawlers are normally exempt, so it is not reported as a defect.",
+   "recommendation": "No action. If Search Console ever shows 429 crawl errors, raise it with Squarespace support.",
+   "effort": "Low",
+   "surface": "Off-Site Accounts",
+   "verify_check": "Search Console crawl stats show no 429 responses."
+  }
+ ]
+}
