@@ -2,6 +2,18 @@
 
 From the audit of 27 December 2026. Health score 60/100.
 
+## Already applied on this branch (27 December 2026)
+
+These are in the code and tested on a local build. They go live when the branch is merged and deployed.
+
+- Homepage video moved out of the HTML into its own file: the page drops from 3.78 MB to 0.76 MB
+- Blog card titles link to their post pages; the in-page reader still opens on click
+- `.html` URLs redirect to the clean URLs and every menu link uses the clean URL
+- `lang="en-GB"` on all redesigned pages, before and after render
+- `llms.txt` replaced with the updated version
+
+Still open from the quick wins: new titles and descriptions (wording needs approval) and analytics on the redesigned pages.
+
 ## Quick wins (days 1 to 7)
 
 Depends on: Nothing. Leading indicator: Search Console shows all 11 sitemap URLs indexed.

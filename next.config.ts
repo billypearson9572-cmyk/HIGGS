@@ -60,6 +60,14 @@ const nextConfig: NextConfig = {
     if (!newSiteIsLive) return [];
     return [
       { source: "/lead-calculator", destination: "/calculator", permanent: true },
+
+      // The export's own file names used to be reachable as pages
+      // (/services.html served the same content as /services), which gave
+      // every page a duplicate URL. Send them to the clean one.
+      { source: "/index.html", destination: "/", permanent: true },
+      ...redesignPages
+        .filter((p) => p !== "index")
+        .map((p) => ({ source: `/${p}.html`, destination: `/${p}`, permanent: true })),
     ];
   },
   async rewrites() {
@@ -75,8 +83,8 @@ const nextConfig: NextConfig = {
           .filter((p) => p !== "index")
           .map((p) => ({ source: `/${p}`, destination: `/v2/${p}.html` })),
 
-        // The exported pages link to each other as "services.html", which
-        // resolves to /services.html. Without this, every nav click 404s.
+        // Any other exported file requested by name (the pages themselves
+        // are redirected to their clean URLs above).
         { source: "/:page.html", destination: "/v2/:page.html" },
 
         // Same story for the logo, referenced as "public/voltara-mark.png",

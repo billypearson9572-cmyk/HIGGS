@@ -155,7 +155,7 @@ https://voltaradigital.com/ serves 3,780,224 bytes of HTML (2.79 MB over the wir
 
 **High: The three blog posts are orphaned**
 
-/blog lists the three article titles as plain text with no links, in both the fallback HTML and the rendered page. The crawl of 17 pages reached no /blog/* URL. The posts are reachable only through sitemap.xml, so they get no internal link equity, and a visitor on /blog cannot open them.
+/blog lists the three article titles as plain text with no links, in both the fallback HTML and the rendered page. The crawl of 17 pages reached no /blog/* URL. The cards open each post inside /blog with a click handler and no URL, so the standalone post pages are reachable only through sitemap.xml and get no internal link equity.
 
 - Fix: Make each card on /blog a link to its post (/blog/word-of-mouth-ceiling, /blog/social-media-that-sells, /blog/automate-your-admin) in the page design and in the #voltara-content fallback.
 - Effort: Low. Surface: Codebase/CMS

@@ -7,9 +7,11 @@
  * therefore keyed off `whenReady`, which polls for a selector and gives up
  * quietly instead of throwing if the element never appears.
  *
- * Two jobs:
+ * Four jobs:
  *   1. Make the contact form actually submit (the export ships inert fields).
  *   2. Add the Privacy Policy link to the footer.
+ *   3. Keep the page metadata alive across the bundler's document swap.
+ *   4. Keep the in-page blog reader working now the cards are real links.
  */
 (function () {
   "use strict";
@@ -350,6 +352,27 @@
     })();
   }
 
+  // ------------------------------------------------------------ blog links
+
+  /**
+   * The blog card titles are real links to the standalone post pages
+   * (/blog/<slug>) so crawlers, open-in-new-tab and copy-link all work. A
+   * plain click should still open the in-page reader, which the card's own
+   * handler does, so cancel only the default navigation and let the click
+   * carry on to the card.
+   */
+  function keepBlogReader() {
+    document.addEventListener(
+      "click",
+      function (event) {
+        var a = event.target && event.target.closest && event.target.closest("a[data-voltara-post]");
+        if (!a || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+      },
+      true
+    );
+  }
+
   // ----------------------------------------------------------------- footer
 
   function addPrivacyLink() {
@@ -365,7 +388,7 @@
       var sep = document.createTextNode(" · ");
       var link = document.createElement("a");
       link.setAttribute("data-voltara-privacy", "1");
-      link.href = "privacy.html";
+      link.href = "/privacy";
       link.textContent = "Privacy Policy";
       link.style.cssText = "color:inherit;text-decoration:underline;text-underline-offset:2px";
       copyright.appendChild(sep);
@@ -375,6 +398,7 @@
 
   function init() {
     preserveMetadata();
+    keepBlogReader();
     addPrivacyLink();
     // Delegated, so it can bind before the form has rendered.
     wireContactForm();
