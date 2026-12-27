@@ -1,0 +1,58 @@
+{
+ "name": "Content Quality",
+ "score": 58,
+ "weight": 23,
+ "what_works": [
+  "Clear, specific offer with a real price (£300 a month, no setup fee, no contract)",
+  "Copy scores 73 to 83 on the content-quality check with no filler or AI-pattern flags",
+  "A genuinely useful free tool (lead response calculator)",
+  "Privacy policy present"
+ ],
+ "findings": [
+  {
+   "title": "Little evidence of who is behind the business",
+   "severity": "High",
+   "description": "No named person on the indexable pages, no phone number, no address, no social profiles (sameAs is empty), and blog posts are bylined \"Voltara Digital\". The About page is 489 words. For a service that asks to run a firm's phone line and enquiries, Google's quality guidelines and AI assistants both look for an identifiable, verifiable business.",
+   "recommendation": "Add a founder section with name, photo and background to /about, byline the posts with a real author, and publish the company's LinkedIn and any other live profiles. Add a registered company name and number if there is one.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "About page shows a named founder; Organization JSON-LD has at least two working sameAs links."
+  },
+  {
+   "title": "The blog does not cover what the business now sells",
+   "severity": "High",
+   "description": "Three posts, dated April and May 2026, on word of mouth, social media and admin automation. Nothing on AI receptionists, missed-call text-back, lead response time or review automation, which are the growth plan. The blog description still says \"social media marketing\".",
+   "recommendation": "Publish one article per growth-plan component, each answering a question a buyer searches (see the keyword table and content gaps).",
+   "effort": "High",
+   "surface": "Codebase/CMS",
+   "verify_check": "At least four new posts live, each linked from /blog and from the matching section of /services."
+  },
+  {
+   "title": "One testimonial and no case studies",
+   "severity": "Medium",
+   "description": "The homepage carries a single testimonial (Meridian). There are no before-and-after numbers or named results anywhere.",
+   "recommendation": "Write up the first two or three client results as short case studies with real numbers and permission to name the client.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "A /results or case-study page exists and is linked from the homepage."
+  },
+  {
+   "title": "Podcast page has no episodes",
+   "severity": "Low",
+   "description": "/podcast (495 words) describes the Stateside show but lists no episodes or platform links.",
+   "recommendation": "Keep it out of the main menu until the first episode is published, or add a launch date.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Page lists at least one episode with a working link."
+  },
+  {
+   "title": "Calculator and blog index are thin",
+   "severity": "Low",
+   "description": "/calculator has 213 words of static text and /blog has 189.",
+   "recommendation": "Add a short explanation under the calculator: how the number is worked out and what a good response time is.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Calculator page exceeds 400 words of visible text."
+  }
+ ]
+}

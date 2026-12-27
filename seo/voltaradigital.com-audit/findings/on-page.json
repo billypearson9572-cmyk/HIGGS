@@ -1,0 +1,49 @@
+{
+ "name": "On-Page SEO",
+ "score": 62,
+ "weight": 20,
+ "what_works": [
+  "Every page has exactly one H1",
+  "Every page has a unique title and meta description",
+  "Open Graph and Twitter card tags on all main pages",
+  "Campaign pages (/growth, /leads, /book) are correctly noindexed"
+ ],
+ "findings": [
+  {
+   "title": "Generic titles on Services, About and Blog",
+   "severity": "Medium",
+   "description": "\"Services · Voltara Digital\" (26 characters), \"About · Voltara Digital\" (23) and \"Blog · Voltara Digital\" (22) say nothing about what is offered. The homepage title is 73 characters and will be cut off in results.",
+   "recommendation": "Use the proposed titles in fixes/04-titles-and-descriptions.csv.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Titles are 30 to 60 characters and name the service."
+  },
+  {
+   "title": "Six meta descriptions run past 160 characters",
+   "severity": "Medium",
+   "description": "Homepage (200), Services (178), Calculator (174), Contact (170), About (165) and one blog post. The key points at the end (price, \"no contract\") get truncated.",
+   "recommendation": "Use the proposed descriptions in fixes/04-titles-and-descriptions.csv.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "All descriptions are 160 characters or fewer."
+  },
+  {
+   "title": "Blog post titles exceed 60 characters and posts have no share image",
+   "severity": "Low",
+   "description": "All three post titles overflow once \" · Voltara Digital\" is appended, and page_checks found no og:image on any post, so shared links show no preview.",
+   "recommendation": "Drop the brand suffix on posts and point og:image at /opengraph-image.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Post titles under 60 characters; og:image present in the post HTML."
+  },
+  {
+   "title": "Homepage sends its main calls to action to a noindexed page",
+   "severity": "Low",
+   "description": "\"See the plan\" and \"Watch how it works\" both link to /growth, which is noindex and has og:url set to the homepage. That is fine for an ad landing page, but it means the plan has no indexable page of its own beyond a section of /services.",
+   "recommendation": "Decide whether the growth plan should rank. If yes, give it an indexable page (or make /services the plan page) and link the CTAs there.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "The plan's main page returns index, follow."
+  }
+ ]
+}

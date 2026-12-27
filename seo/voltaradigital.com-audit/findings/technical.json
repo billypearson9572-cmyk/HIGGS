@@ -1,0 +1,79 @@
+{
+ "name": "Technical SEO",
+ "score": 68,
+ "weight": 22,
+ "what_works": [
+  "HTTPS everywhere; http and www both reach https://voltaradigital.com/ in one hop (308 / 307)",
+  "robots.txt returns 200, allows all crawlers and declares the sitemap",
+  "sitemap.xml is valid with 11 URLs, all returning 200",
+  "Every indexable page has a self-referencing canonical; the .html duplicates canonicalise to the clean URL",
+  "Unknown URLs return a real 404",
+  "HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy are all sent",
+  "Core content and links are in the HTML before JavaScript runs (1,204 words on the homepage)"
+ ],
+ "findings": [
+  {
+   "title": "Homepage HTML is 3.78 MB, over Googlebot's 2 MB HTML limit",
+   "severity": "High",
+   "description": "https://voltaradigital.com/ serves 3,780,224 bytes of HTML (2.79 MB over the wire). 3.02 MB of it is one MP4 video embedded as text inside the page bundle. Googlebot reads only the first 2 MB of an HTML file, so the bundle is cut off mid-way and the designed page cannot render for Google; it sees only the plain fallback block at the top. The text, title, canonical and JSON-LD sit in the first 12 KB, so indexing still works, but Google cannot see the page as visitors do.",
+   "recommendation": "Take the video out of the HTML bundle and serve it as a normal file (/vsl/... or a hosted player) loaded on demand. That alone brings the homepage to about 0.75 MB, the same as the other pages.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "curl -s https://voltaradigital.com/ | wc -c returns under 2,000,000; URL Inspection in Search Console shows the designed page in the rendered screenshot."
+  },
+  {
+   "title": "The three blog posts are orphaned",
+   "severity": "High",
+   "description": "/blog lists the three article titles as plain text with no links, in both the fallback HTML and the rendered page. The crawl of 17 pages reached no /blog/* URL. The posts are reachable only through sitemap.xml, so they get no internal link equity, and a visitor on /blog cannot open them.",
+   "recommendation": "Make each card on /blog a link to its post (/blog/word-of-mouth-ceiling, /blog/social-media-that-sells, /blog/automate-your-admin) in the page design and in the #voltara-content fallback.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Re-run the crawl: the three /blog/* URLs appear with at least one inlink each."
+  },
+  {
+   "title": "Navigation links point at .html duplicates of every page",
+   "severity": "Medium",
+   "description": "After JavaScript runs, the menu links are index.html, services.html, about.html, and so on. Each of those returns 200 with the same content as the clean URL (8 duplicate pairs in the crawl). The canonical tags point to the clean URLs, which contains the damage, but every menu click lands visitors and crawlers on the duplicate.",
+   "recommendation": "Rewrite the hrefs to clean URLs in voltara.js after render, and turn the /:page.html rewrite in next.config.ts into a permanent redirect to the clean URL. See fixes/06-html-redirects.md.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "curl -sI https://voltaradigital.com/services.html returns 308 with location /services; rendered menu hrefs contain no \".html\"."
+  },
+  {
+   "title": "Redesigned pages declare no language",
+   "severity": "Medium",
+   "description": "The eight redesigned pages open with a bare <html> tag, and the rendered DOM also has an empty lang. The older React pages (/blog/*, /growth, /leads) correctly use lang=\"en\".",
+   "recommendation": "Add lang=\"en-GB\" to the <html> tag of each file in public/v2 and re-apply it in voltara.js after the bundle swaps the document.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "document.documentElement.lang returns \"en-GB\" in the browser console on every page."
+  },
+  {
+   "title": "Title, canonical and JSON-LD survive rendering only if voltara.js loads",
+   "severity": "Medium",
+   "description": "The design bundle replaces the whole document when it renders, wiping the head. voltara.js puts the title, canonical and JSON-LD back. In one of two test renders voltara.js did not load and the rendered page had an empty title, no canonical and no JSON-LD. (That failure was a 403 caused by this audit's own burst of requests; it cleared on a slow retry.) The viewport tag is also only added by the bundle at render time.",
+   "recommendation": "Longer term, export the redesign as real static HTML or React pages so metadata does not depend on a script. Short term, inline the head-restore code in each page instead of loading it from voltara.js.",
+   "effort": "High",
+   "surface": "Codebase/CMS",
+   "verify_check": "Block voltara.js in DevTools and reload: document.title and the canonical link are still present."
+  },
+  {
+   "title": "No visitor analytics on the redesigned pages",
+   "severity": "Medium",
+   "description": "Vercel Analytics is wired into the React layout (src/app/layout.tsx), but the redesigned pages are static files that bypass that layout, and no analytics script was requested when the homepage rendered. The main pages are currently unmeasured.",
+   "recommendation": "Load the Vercel Analytics script from voltara.js (or the static pages) and connect Google Search Console for the domain.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "A page view for / appears in Vercel Analytics; Search Console shows the property verified."
+  },
+  {
+   "title": "No Content-Security-Policy header",
+   "severity": "Low",
+   "description": "transport_check found every other security header but no CSP.",
+   "recommendation": "Add a CSP once the bundle approach is settled (the current bundle needs blob: and inline scripts, so a strict policy would break it).",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "curl -sI shows a content-security-policy header and the pages still render."
+  }
+ ]
+}

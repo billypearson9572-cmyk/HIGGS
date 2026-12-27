@@ -1,0 +1,48 @@
+{
+ "name": "Performance (CWV)",
+ "score": 50,
+ "weight": 10,
+ "what_works": [
+  "Lab render on a fast connection: LCP 0.4 s mobile and 0.6 s desktop, CLS 0.00 to 0.01",
+  "Brotli compression on HTML",
+  "The LCP element is the H1 text, not an image"
+ ],
+ "findings": [
+  {
+   "title": "Homepage downloads 2.79 MB before it can render the design",
+   "severity": "High",
+   "description": "The compressed HTML document alone is 2,786,164 bytes because of the embedded video. On a typical 4G phone that is several seconds of download before the bundle can unpack. Lab numbers above were taken unthrottled on a data-centre connection and flatter the page.",
+   "recommendation": "Same fix as the 2 MB finding: move the video out of the bundle and lazy-load it.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "Homepage document transfer size under 300 KB in DevTools; PageSpeed Insights mobile LCP under 2.5 s."
+  },
+  {
+   "title": "Every other redesigned page is about 720 KB of HTML",
+   "severity": "Medium",
+   "description": "/services, /about, /blog, /calculator, /contact and /podcast each ship fonts and scripts as text inside the HTML, so nothing is cached between pages. Each navigation re-downloads the lot.",
+   "recommendation": "Export fonts, scripts and images as separate cacheable files.",
+   "effort": "High",
+   "surface": "Codebase/CMS",
+   "verify_check": "Second page view transfers under 100 KB."
+  },
+  {
+   "title": "Logo is a 241 KB PNG shown at 39 by 34 pixels",
+   "severity": "Low",
+   "description": "/public/voltara-mark.png is 241,561 bytes for a mark displayed at icon size.",
+   "recommendation": "Export it at 2x display size as WebP or SVG (a few KB).",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Logo request under 10 KB."
+  },
+  {
+   "title": "No field data available",
+   "severity": "Info",
+   "description": "PageSpeed Insights refused the keyless request (rate limit) and no CrUX or Search Console access is configured, so real-user Core Web Vitals are unmeasured.",
+   "recommendation": "Add a Google API key via /seo google setup and re-run.",
+   "effort": "Low",
+   "surface": "Off-Site Accounts",
+   "verify_check": "pagespeed_check.py returns lab and field metrics."
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "name": "Schema / Structured Data",
+ "score": 45,
+ "weight": 10,
+ "what_works": [
+  "Homepage has valid Organization and WebSite JSON-LD",
+  "Blog posts have BlogPosting, WebPage and BreadcrumbList"
+ ],
+ "findings": [
+  {
+   "title": "Seven of the eight main pages have no structured data",
+   "severity": "Medium",
+   "description": "Only the homepage carries JSON-LD among the redesigned pages. /services, /about, /blog, /calculator, /contact, /podcast and /privacy have none.",
+   "recommendation": "Add Service with an Offer to /services (fixes/02-service-schema.jsonld), AboutPage to /about, ContactPage to /contact and BreadcrumbList to all.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Google Rich Results Test finds the new types on each URL."
+  },
+  {
+   "title": "Organization has no sameAs links",
+   "severity": "Medium",
+   "description": "siteConfig.socials is empty, so the Organization entity is not tied to any outside profile. This is the main way search engines and assistants confirm which \"Voltara\" this is.",
+   "recommendation": "Fill in the live profile URLs in src/config/site.ts and the homepage JSON-LD (fixes/01-organization-schema.jsonld).",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "sameAs array lists live profile URLs that link back to the site."
+  }
+ ]
+}

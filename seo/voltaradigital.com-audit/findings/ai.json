@@ -1,0 +1,40 @@
+{
+ "name": "AI Search Readiness",
+ "score": 60,
+ "weight": 10,
+ "what_works": [
+  "All AI crawlers are allowed by robots.txt",
+  "Page content is readable without JavaScript",
+  "llms.txt exists and returns 200",
+  "Clear, quotable offer statement with a price"
+ ],
+ "findings": [
+  {
+   "title": "llms.txt is out of date and has no parseable links",
+   "severity": "Medium",
+   "description": "agentic_check fails it: \"contains no Markdown links\" (15 malformed link lines). It describes the old seven-service line-up, says engagements are \"project-based\", and never mentions the £300 a month growth plan, the calculator or the podcast. The #sales-automation style anchors it points to were not found in the /services source. An assistant reading it gets a different business from the one on the homepage.",
+   "recommendation": "Replace it with fixes/03-llms.txt.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "agentic_check.py reports llms-txt: pass."
+  },
+  {
+   "title": "The brand does not surface in search",
+   "severity": "High",
+   "description": "A web search for \"Voltara Digital\" returned no result for voltaradigital.com. Results were other companies called Voltara (Swiss home energy, an Indonesian electrical app) and near-names (Voltera Digital Inc., Volteo Digital). With no outside profiles, assistants have nothing to ground the entity on.",
+   "recommendation": "Create and complete LinkedIn company page, Google Business Profile, Companies House listing if incorporated, and two or three UK directories, all with the same name, description and site link.",
+   "effort": "Medium",
+   "surface": "Off-Site Accounts",
+   "verify_check": "A search for \"Voltara Digital\" shows the site and at least two owned profiles on page one."
+  },
+  {
+   "title": "No question-and-answer content for assistants to cite",
+   "severity": "Medium",
+   "description": "There is no FAQ on the site. Buyers ask \"how much does an AI receptionist cost\", \"what is missed-call text-back\" and similar; competitors (Fasthosts, for example) publish direct answers and a Markdown version of their page.",
+   "recommendation": "Add a short FAQ to /services answering the pricing and how-it-works questions in two or three sentences each.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "/services contains at least six question headings with direct answers."
+  }
+ ]
+}

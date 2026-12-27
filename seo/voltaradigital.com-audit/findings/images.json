@@ -1,0 +1,29 @@
+{
+ "name": "Images",
+ "score": 70,
+ "weight": 5,
+ "what_works": [
+  "No content image is missing alt text",
+  "Open Graph image is generated and returns 200 (68 KB PNG)"
+ ],
+ "findings": [
+  {
+   "title": "Oversized logo file",
+   "severity": "Low",
+   "description": "voltara-mark.png is 241 KB for a 39 px icon (also listed under Performance).",
+   "recommendation": "Re-export small.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "File under 10 KB."
+  },
+  {
+   "title": "The site has almost no real imagery",
+   "severity": "Low",
+   "description": "The redesigned pages show only the logo. There are no photos of the founder, the product in use or client work, which also weakens trust signals.",
+   "recommendation": "Add a founder photo and two or three product screenshots with descriptive alt text.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "About and Services pages each include at least one content image with alt text."
+  }
+ ]
+}

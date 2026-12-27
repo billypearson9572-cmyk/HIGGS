@@ -1,0 +1,1090 @@
+{
+ "meta": {
+  "domain": "voltaradigital.com",
+  "url": "https://voltaradigital.com/",
+  "audit_date": "2026-12-27",
+  "pages_crawled": 17,
+  "html_pages": 17,
+  "sitemap_urls": 11,
+  "data_sources": [
+   "render_page",
+   "crawl_site",
+   "sitemap_discovery",
+   "transport_check",
+   "page_checks",
+   "content_quality",
+   "agentic_check",
+   "preload_check",
+   "keyword_discover",
+   "Playwright (lab render)",
+   "WebSearch"
+  ],
+  "unavailable": [
+   "GSC",
+   "GA4",
+   "CrUX",
+   "PageSpeed Insights (keyless rate limit)",
+   "DataForSEO",
+   "Backlink data"
+  ]
+ },
+ "summary": {
+  "health_score": 60,
+  "business_type": "B2B service: AI automation agency for UK small businesses (productised monthly plan)",
+  "top_findings": [
+   "Homepage HTML is 3.78 MB because a video is embedded in it; Googlebot stops reading at 2 MB",
+   "The three blog posts are not linked from anywhere on the site",
+   "A search for \"Voltara Digital\" does not return the site; there are no outside profiles to anchor the brand",
+   "Nothing on the site targets the terms the growth plan sells (AI receptionist, missed-call text-back)",
+   "llms.txt describes the old service line-up and fails the format check"
+  ],
+  "quick_wins": [
+   "Link the blog cards to their posts",
+   "Replace llms.txt with the updated draft",
+   "Apply the proposed titles and descriptions",
+   "Redirect .html URLs to clean URLs",
+   "Add lang=\"en-GB\" to the redesigned pages"
+  ]
+ },
+ "categories": [
+  {
+   "name": "Technical SEO",
+   "score": 68,
+   "weight": 22,
+   "what_works": [
+    "HTTPS everywhere; http and www both reach https://voltaradigital.com/ in one hop (308 / 307)",
+    "robots.txt returns 200, allows all crawlers and declares the sitemap",
+    "sitemap.xml is valid with 11 URLs, all returning 200",
+    "Every indexable page has a self-referencing canonical; the .html duplicates canonicalise to the clean URL",
+    "Unknown URLs return a real 404",
+    "HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy are all sent",
+    "Core content and links are in the HTML before JavaScript runs (1,204 words on the homepage)"
+   ],
+   "findings": [
+    {
+     "title": "Homepage HTML is 3.78 MB, over Googlebot's 2 MB HTML limit",
+     "severity": "High",
+     "description": "https://voltaradigital.com/ serves 3,780,224 bytes of HTML (2.79 MB over the wire). 3.02 MB of it is one MP4 video embedded as text inside the page bundle. Googlebot reads only the first 2 MB of an HTML file, so the bundle is cut off mid-way and the designed page cannot render for Google; it sees only the plain fallback block at the top. The text, title, canonical and JSON-LD sit in the first 12 KB, so indexing still works, but Google cannot see the page as visitors do.",
+     "recommendation": "Take the video out of the HTML bundle and serve it as a normal file (/vsl/... or a hosted player) loaded on demand. That alone brings the homepage to about 0.75 MB, the same as the other pages.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "curl -s https://voltaradigital.com/ | wc -c returns under 2,000,000; URL Inspection in Search Console shows the designed page in the rendered screenshot."
+    },
+    {
+     "title": "The three blog posts are orphaned",
+     "severity": "High",
+     "description": "/blog lists the three article titles as plain text with no links, in both the fallback HTML and the rendered page. The crawl of 17 pages reached no /blog/* URL. The posts are reachable only through sitemap.xml, so they get no internal link equity, and a visitor on /blog cannot open them.",
+     "recommendation": "Make each card on /blog a link to its post (/blog/word-of-mouth-ceiling, /blog/social-media-that-sells, /blog/automate-your-admin) in the page design and in the #voltara-content fallback.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Re-run the crawl: the three /blog/* URLs appear with at least one inlink each."
+    },
+    {
+     "title": "Navigation links point at .html duplicates of every page",
+     "severity": "Medium",
+     "description": "After JavaScript runs, the menu links are index.html, services.html, about.html, and so on. Each of those returns 200 with the same content as the clean URL (8 duplicate pairs in the crawl). The canonical tags point to the clean URLs, which contains the damage, but every menu click lands visitors and crawlers on the duplicate.",
+     "recommendation": "Rewrite the hrefs to clean URLs in voltara.js after render, and turn the /:page.html rewrite in next.config.ts into a permanent redirect to the clean URL. See fixes/06-html-redirects.md.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "curl -sI https://voltaradigital.com/services.html returns 308 with location /services; rendered menu hrefs contain no \".html\"."
+    },
+    {
+     "title": "Redesigned pages declare no language",
+     "severity": "Medium",
+     "description": "The eight redesigned pages open with a bare <html> tag, and the rendered DOM also has an empty lang. The older React pages (/blog/*, /growth, /leads) correctly use lang=\"en\".",
+     "recommendation": "Add lang=\"en-GB\" to the <html> tag of each file in public/v2 and re-apply it in voltara.js after the bundle swaps the document.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "document.documentElement.lang returns \"en-GB\" in the browser console on every page."
+    },
+    {
+     "title": "Title, canonical and JSON-LD survive rendering only if voltara.js loads",
+     "severity": "Medium",
+     "description": "The design bundle replaces the whole document when it renders, wiping the head. voltara.js puts the title, canonical and JSON-LD back. In one of two test renders voltara.js did not load and the rendered page had an empty title, no canonical and no JSON-LD. (That failure was a 403 caused by this audit's own burst of requests; it cleared on a slow retry.) The viewport tag is also only added by the bundle at render time.",
+     "recommendation": "Longer term, export the redesign as real static HTML or React pages so metadata does not depend on a script. Short term, inline the head-restore code in each page instead of loading it from voltara.js.",
+     "effort": "High",
+     "surface": "Codebase/CMS",
+     "verify_check": "Block voltara.js in DevTools and reload: document.title and the canonical link are still present."
+    },
+    {
+     "title": "No visitor analytics on the redesigned pages",
+     "severity": "Medium",
+     "description": "Vercel Analytics is wired into the React layout (src/app/layout.tsx), but the redesigned pages are static files that bypass that layout, and no analytics script was requested when the homepage rendered. The main pages are currently unmeasured.",
+     "recommendation": "Load the Vercel Analytics script from voltara.js (or the static pages) and connect Google Search Console for the domain.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "A page view for / appears in Vercel Analytics; Search Console shows the property verified."
+    },
+    {
+     "title": "No Content-Security-Policy header",
+     "severity": "Low",
+     "description": "transport_check found every other security header but no CSP.",
+     "recommendation": "Add a CSP once the bundle approach is settled (the current bundle needs blob: and inline scripts, so a strict policy would break it).",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "curl -sI shows a content-security-policy header and the pages still render."
+    }
+   ]
+  },
+  {
+   "name": "Content Quality",
+   "score": 58,
+   "weight": 23,
+   "what_works": [
+    "Clear, specific offer with a real price (£300 a month, no setup fee, no contract)",
+    "Copy scores 73 to 83 on the content-quality check with no filler or AI-pattern flags",
+    "A genuinely useful free tool (lead response calculator)",
+    "Privacy policy present"
+   ],
+   "findings": [
+    {
+     "title": "Little evidence of who is behind the business",
+     "severity": "High",
+     "description": "No named person on the indexable pages, no phone number, no address, no social profiles (sameAs is empty), and blog posts are bylined \"Voltara Digital\". The About page is 489 words. For a service that asks to run a firm's phone line and enquiries, Google's quality guidelines and AI assistants both look for an identifiable, verifiable business.",
+     "recommendation": "Add a founder section with name, photo and background to /about, byline the posts with a real author, and publish the company's LinkedIn and any other live profiles. Add a registered company name and number if there is one.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "About page shows a named founder; Organization JSON-LD has at least two working sameAs links."
+    },
+    {
+     "title": "The blog does not cover what the business now sells",
+     "severity": "High",
+     "description": "Three posts, dated April and May 2026, on word of mouth, social media and admin automation. Nothing on AI receptionists, missed-call text-back, lead response time or review automation, which are the growth plan. The blog description still says \"social media marketing\".",
+     "recommendation": "Publish one article per growth-plan component, each answering a question a buyer searches (see the keyword table and content gaps).",
+     "effort": "High",
+     "surface": "Codebase/CMS",
+     "verify_check": "At least four new posts live, each linked from /blog and from the matching section of /services."
+    },
+    {
+     "title": "One testimonial and no case studies",
+     "severity": "Medium",
+     "description": "The homepage carries a single testimonial (Meridian). There are no before-and-after numbers or named results anywhere.",
+     "recommendation": "Write up the first two or three client results as short case studies with real numbers and permission to name the client.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "A /results or case-study page exists and is linked from the homepage."
+    },
+    {
+     "title": "Podcast page has no episodes",
+     "severity": "Low",
+     "description": "/podcast (495 words) describes the Stateside show but lists no episodes or platform links.",
+     "recommendation": "Keep it out of the main menu until the first episode is published, or add a launch date.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Page lists at least one episode with a working link."
+    },
+    {
+     "title": "Calculator and blog index are thin",
+     "severity": "Low",
+     "description": "/calculator has 213 words of static text and /blog has 189.",
+     "recommendation": "Add a short explanation under the calculator: how the number is worked out and what a good response time is.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Calculator page exceeds 400 words of visible text."
+    }
+   ]
+  },
+  {
+   "name": "On-Page SEO",
+   "score": 62,
+   "weight": 20,
+   "what_works": [
+    "Every page has exactly one H1",
+    "Every page has a unique title and meta description",
+    "Open Graph and Twitter card tags on all main pages",
+    "Campaign pages (/growth, /leads, /book) are correctly noindexed"
+   ],
+   "findings": [
+    {
+     "title": "Generic titles on Services, About and Blog",
+     "severity": "Medium",
+     "description": "\"Services · Voltara Digital\" (26 characters), \"About · Voltara Digital\" (23) and \"Blog · Voltara Digital\" (22) say nothing about what is offered. The homepage title is 73 characters and will be cut off in results.",
+     "recommendation": "Use the proposed titles in fixes/04-titles-and-descriptions.csv.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Titles are 30 to 60 characters and name the service."
+    },
+    {
+     "title": "Six meta descriptions run past 160 characters",
+     "severity": "Medium",
+     "description": "Homepage (200), Services (178), Calculator (174), Contact (170), About (165) and one blog post. The key points at the end (price, \"no contract\") get truncated.",
+     "recommendation": "Use the proposed descriptions in fixes/04-titles-and-descriptions.csv.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "All descriptions are 160 characters or fewer."
+    },
+    {
+     "title": "Blog post titles exceed 60 characters and posts have no share image",
+     "severity": "Low",
+     "description": "All three post titles overflow once \" · Voltara Digital\" is appended, and page_checks found no og:image on any post, so shared links show no preview.",
+     "recommendation": "Drop the brand suffix on posts and point og:image at /opengraph-image.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Post titles under 60 characters; og:image present in the post HTML."
+    },
+    {
+     "title": "Homepage sends its main calls to action to a noindexed page",
+     "severity": "Low",
+     "description": "\"See the plan\" and \"Watch how it works\" both link to /growth, which is noindex and has og:url set to the homepage. That is fine for an ad landing page, but it means the plan has no indexable page of its own beyond a section of /services.",
+     "recommendation": "Decide whether the growth plan should rank. If yes, give it an indexable page (or make /services the plan page) and link the CTAs there.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "The plan's main page returns index, follow."
+    }
+   ]
+  },
+  {
+   "name": "Schema / Structured Data",
+   "score": 45,
+   "weight": 10,
+   "what_works": [
+    "Homepage has valid Organization and WebSite JSON-LD",
+    "Blog posts have BlogPosting, WebPage and BreadcrumbList"
+   ],
+   "findings": [
+    {
+     "title": "Seven of the eight main pages have no structured data",
+     "severity": "Medium",
+     "description": "Only the homepage carries JSON-LD among the redesigned pages. /services, /about, /blog, /calculator, /contact, /podcast and /privacy have none.",
+     "recommendation": "Add Service with an Offer to /services (fixes/02-service-schema.jsonld), AboutPage to /about, ContactPage to /contact and BreadcrumbList to all.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Google Rich Results Test finds the new types on each URL."
+    },
+    {
+     "title": "Organization has no sameAs links",
+     "severity": "Medium",
+     "description": "siteConfig.socials is empty, so the Organization entity is not tied to any outside profile. This is the main way search engines and assistants confirm which \"Voltara\" this is.",
+     "recommendation": "Fill in the live profile URLs in src/config/site.ts and the homepage JSON-LD (fixes/01-organization-schema.jsonld).",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "sameAs array lists live profile URLs that link back to the site."
+    }
+   ]
+  },
+  {
+   "name": "Performance (CWV)",
+   "score": 50,
+   "weight": 10,
+   "what_works": [
+    "Lab render on a fast connection: LCP 0.4 s mobile and 0.6 s desktop, CLS 0.00 to 0.01",
+    "Brotli compression on HTML",
+    "The LCP element is the H1 text, not an image"
+   ],
+   "findings": [
+    {
+     "title": "Homepage downloads 2.79 MB before it can render the design",
+     "severity": "High",
+     "description": "The compressed HTML document alone is 2,786,164 bytes because of the embedded video. On a typical 4G phone that is several seconds of download before the bundle can unpack. Lab numbers above were taken unthrottled on a data-centre connection and flatter the page.",
+     "recommendation": "Same fix as the 2 MB finding: move the video out of the bundle and lazy-load it.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Homepage document transfer size under 300 KB in DevTools; PageSpeed Insights mobile LCP under 2.5 s."
+    },
+    {
+     "title": "Every other redesigned page is about 720 KB of HTML",
+     "severity": "Medium",
+     "description": "/services, /about, /blog, /calculator, /contact and /podcast each ship fonts and scripts as text inside the HTML, so nothing is cached between pages. Each navigation re-downloads the lot.",
+     "recommendation": "Export fonts, scripts and images as separate cacheable files.",
+     "effort": "High",
+     "surface": "Codebase/CMS",
+     "verify_check": "Second page view transfers under 100 KB."
+    },
+    {
+     "title": "Logo is a 241 KB PNG shown at 39 by 34 pixels",
+     "severity": "Low",
+     "description": "/public/voltara-mark.png is 241,561 bytes for a mark displayed at icon size.",
+     "recommendation": "Export it at 2x display size as WebP or SVG (a few KB).",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Logo request under 10 KB."
+    },
+    {
+     "title": "No field data available",
+     "severity": "Info",
+     "description": "PageSpeed Insights refused the keyless request (rate limit) and no CrUX or Search Console access is configured, so real-user Core Web Vitals are unmeasured.",
+     "recommendation": "Add a Google API key via /seo google setup and re-run.",
+     "effort": "Low",
+     "surface": "Off-Site Accounts",
+     "verify_check": "pagespeed_check.py returns lab and field metrics."
+    }
+   ]
+  },
+  {
+   "name": "AI Search Readiness",
+   "score": 60,
+   "weight": 10,
+   "what_works": [
+    "All AI crawlers are allowed by robots.txt",
+    "Page content is readable without JavaScript",
+    "llms.txt exists and returns 200",
+    "Clear, quotable offer statement with a price"
+   ],
+   "findings": [
+    {
+     "title": "llms.txt is out of date and has no parseable links",
+     "severity": "Medium",
+     "description": "agentic_check fails it: \"contains no Markdown links\" (15 malformed link lines). It describes the old seven-service line-up, says engagements are \"project-based\", and never mentions the £300 a month growth plan, the calculator or the podcast. The #sales-automation style anchors it points to were not found in the /services source. An assistant reading it gets a different business from the one on the homepage.",
+     "recommendation": "Replace it with fixes/03-llms.txt.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "agentic_check.py reports llms-txt: pass."
+    },
+    {
+     "title": "The brand does not surface in search",
+     "severity": "High",
+     "description": "A web search for \"Voltara Digital\" returned no result for voltaradigital.com. Results were other companies called Voltara (Swiss home energy, an Indonesian electrical app) and near-names (Voltera Digital Inc., Volteo Digital). With no outside profiles, assistants have nothing to ground the entity on.",
+     "recommendation": "Create and complete LinkedIn company page, Google Business Profile, Companies House listing if incorporated, and two or three UK directories, all with the same name, description and site link.",
+     "effort": "Medium",
+     "surface": "Off-Site Accounts",
+     "verify_check": "A search for \"Voltara Digital\" shows the site and at least two owned profiles on page one."
+    },
+    {
+     "title": "No question-and-answer content for assistants to cite",
+     "severity": "Medium",
+     "description": "There is no FAQ on the site. Buyers ask \"how much does an AI receptionist cost\", \"what is missed-call text-back\" and similar; competitors (Fasthosts, for example) publish direct answers and a Markdown version of their page.",
+     "recommendation": "Add a short FAQ to /services answering the pricing and how-it-works questions in two or three sentences each.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "/services contains at least six question headings with direct answers."
+    }
+   ]
+  },
+  {
+   "name": "Images",
+   "score": 70,
+   "weight": 5,
+   "what_works": [
+    "No content image is missing alt text",
+    "Open Graph image is generated and returns 200 (68 KB PNG)"
+   ],
+   "findings": [
+    {
+     "title": "Oversized logo file",
+     "severity": "Low",
+     "description": "voltara-mark.png is 241 KB for a 39 px icon (also listed under Performance).",
+     "recommendation": "Re-export small.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "File under 10 KB."
+    },
+    {
+     "title": "The site has almost no real imagery",
+     "severity": "Low",
+     "description": "The redesigned pages show only the logo. There are no photos of the founder, the product in use or client work, which also weakens trust signals.",
+     "recommendation": "Add a founder photo and two or three product screenshots with descriptive alt text.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "About and Services pages each include at least one content image with alt text."
+    }
+   ]
+  }
+ ],
+ "keyword_opportunities": {
+  "data_source": "WebSearch (zero-paid-tool fallback) + on-site keyword discovery",
+  "note": "Search volume, difficulty and position are unmeasured: no Search Console or paid keyword tool is connected. WebSearch uses a US index, so UK rankings are not confirmed.",
+  "items": [
+   {
+    "keyword": "ai receptionist for small business uk",
+    "cluster": "AI receptionist",
+    "intent": "Commercial",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed (WebSearch, US index)",
+    "serp_features": [],
+    "recommended_action": "Create dedicated page",
+    "target_url": "https://voltaradigital.com/ai-receptionist"
+   },
+   {
+    "keyword": "ai receptionist cost uk",
+    "cluster": "AI receptionist",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Create pricing guide",
+    "target_url": "https://voltaradigital.com/blog/ai-receptionist-cost-uk"
+   },
+   {
+    "keyword": "ai receptionist for tradespeople",
+    "cluster": "AI receptionist",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Create sector page",
+    "target_url": "https://voltaradigital.com/ai-receptionist"
+   },
+   {
+    "keyword": "missed call text back uk",
+    "cluster": "Missed-call text-back",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed (WebSearch, US index)",
+    "serp_features": [],
+    "recommended_action": "Create dedicated page",
+    "target_url": "https://voltaradigital.com/missed-call-text-back"
+   },
+   {
+    "keyword": "what is missed call text back",
+    "cluster": "Missed-call text-back",
+    "intent": "Informational",
+    "est_difficulty": "Low (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Create explainer post",
+    "target_url": "https://voltaradigital.com/blog/missed-call-text-back"
+   },
+   {
+    "keyword": "lead response time calculator",
+    "cluster": "Speed to lead",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed (WebSearch, US index)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://voltaradigital.com/calculator"
+   },
+   {
+    "keyword": "speed to lead calculator",
+    "cluster": "Speed to lead",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed (WebSearch, US index)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://voltaradigital.com/calculator"
+   },
+   {
+    "keyword": "how fast should you respond to leads",
+    "cluster": "Speed to lead",
+    "intent": "Informational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Create post linking to calculator",
+    "target_url": "https://voltaradigital.com/blog/lead-response-time"
+   },
+   {
+    "keyword": "cost of missed calls small business",
+    "cluster": "Speed to lead",
+    "intent": "Informational",
+    "est_difficulty": "Low (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Create post",
+    "target_url": "https://voltaradigital.com/blog/cost-of-missed-calls"
+   },
+   {
+    "keyword": "instant lead follow up software",
+    "cluster": "Lead follow-up",
+    "intent": "Commercial",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Add section to services",
+    "target_url": "https://voltaradigital.com/services"
+   },
+   {
+    "keyword": "automated review requests small business",
+    "cluster": "Reviews",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Create post",
+    "target_url": "https://voltaradigital.com/blog/review-requests-on-autopilot"
+   },
+   {
+    "keyword": "free website for small business uk",
+    "cluster": "Website",
+    "intent": "Commercial",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://voltaradigital.com/"
+   },
+   {
+    "keyword": "website and lead system monthly fee",
+    "cluster": "Website",
+    "intent": "Commercial",
+    "est_difficulty": "Low (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://voltaradigital.com/services"
+   },
+   {
+    "keyword": "ai automation agency uk",
+    "cluster": "Agency",
+    "intent": "Commercial",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://voltaradigital.com/about"
+   },
+   {
+    "keyword": "ai automation for small business",
+    "cluster": "Agency",
+    "intent": "Informational",
+    "est_difficulty": "High (SERP-inferred)",
+    "opportunity": "Low",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not checked",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://voltaradigital.com/blog/automate-your-admin"
+   },
+   {
+    "keyword": "voltara digital",
+    "cluster": "Brand",
+    "intent": "Navigational",
+    "est_difficulty": "Low (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not observed in results (WebSearch)",
+    "serp_features": [],
+    "recommended_action": "Build off-site profiles",
+    "target_url": "https://voltaradigital.com/"
+   }
+  ]
+ },
+ "paa_and_questions": {
+  "data_source": "Question-mining fallback (live Google PAA box hidden in WebSearch)",
+  "items": [
+   {
+    "question": "How much does an AI receptionist cost in the UK?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "MOFU",
+    "answered_on_site": false,
+    "target_url": "https://voltaradigital.com/blog/ai-receptionist-cost-uk",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "What is missed-call text-back and does it work?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "TOFU",
+    "answered_on_site": false,
+    "target_url": "https://voltaradigital.com/blog/missed-call-text-back",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "How quickly should a business reply to a new enquiry?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "TOFU",
+    "answered_on_site": true,
+    "target_url": "https://voltaradigital.com/calculator",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "What do I get for £300 a month?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "BOFU",
+    "answered_on_site": true,
+    "target_url": "https://voltaradigital.com/services",
+    "serp_format": "Comparison table"
+   },
+   {
+    "question": "Is the website really free, and who owns it if I cancel?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "BOFU",
+    "answered_on_site": false,
+    "target_url": "https://voltaradigital.com/services",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "Can an AI receptionist book jobs into my calendar?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "MOFU",
+    "answered_on_site": false,
+    "target_url": "https://voltaradigital.com/services",
+    "serp_format": "How-to steps"
+   }
+  ]
+ },
+ "competitor_comparison": {
+  "selection_method": "Sites observed in WebSearch results for two category queries (AI receptionist UK; lead response time calculator)",
+  "competitors": [
+   "fasthosts.co.uk",
+   "moneypenny.com",
+   "justcall.io"
+  ],
+  "dimensions": [
+   {
+    "dimension": "Dedicated AI receptionist page",
+    "your_site": "None (a section of the homepage and /services)",
+    "competitors": "Fasthosts has a product page plus at least five supporting blog posts",
+    "winner": "Competitors"
+   },
+   {
+    "dimension": "Published pricing",
+    "your_site": "£300 a month flat, no setup fee, no contract",
+    "competitors": "From £39 to £49 a month, usually with per-call or per-minute charges on top",
+    "winner": "Your site (clarity), competitors (entry price)"
+   },
+   {
+    "dimension": "Free calculator",
+    "your_site": "/calculator, 213 words of supporting text",
+    "competitors": "EngageBay, JustCall, Famulor and Skipcall all offer one with a supporting article",
+    "winner": "Competitors"
+   },
+   {
+    "dimension": "Scope of offer",
+    "your_site": "Website, receptionist, follow-up, text-back, reviews and inbox in one plan",
+    "competitors": "Single-feature tools",
+    "winner": "Your site"
+   }
+  ]
+ },
+ "content_gaps": [
+  {
+   "topic": "AI receptionist",
+   "gap_type": "Missing page",
+   "funnel_stage": "MOFU",
+   "why_it_matters": "It is the headline feature of the plan and the most searched term in the set; Fasthosts holds several positions with a product page plus five blog posts",
+   "recommended_format": "Service page",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Missed-call text-back",
+   "gap_type": "Missing page",
+   "funnel_stage": "MOFU",
+   "why_it_matters": "A named feature of the plan with no page or post of its own",
+   "recommended_format": "Service page",
+   "priority": "High",
+   "effort": "Low"
+  },
+  {
+   "topic": "Pricing and FAQ",
+   "gap_type": "Missing page",
+   "funnel_stage": "BOFU",
+   "why_it_matters": "The price is stated but the obvious objections (ownership, contract, call limits) are unanswered; competitors are criticised for hidden per-call charges, which a flat fee can answer directly",
+   "recommended_format": "FAQ section",
+   "priority": "High",
+   "effort": "Low"
+  },
+  {
+   "topic": "Client results",
+   "gap_type": "Missing proof",
+   "funnel_stage": "BOFU",
+   "why_it_matters": "One testimonial, no numbers",
+   "recommended_format": "Case study",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Lead response time guide",
+   "gap_type": "Thin coverage",
+   "funnel_stage": "TOFU",
+   "why_it_matters": "The calculator exists but there is no article to rank for the question and feed it",
+   "recommended_format": "Guide",
+   "priority": "Medium",
+   "effort": "Low"
+  },
+  {
+   "topic": "Sector pages (trades, clinics, salons)",
+   "gap_type": "Missing page",
+   "funnel_stage": "MOFU",
+   "why_it_matters": "UK results for AI receptionist terms include trade-specific pages",
+   "recommended_format": "Landing page",
+   "priority": "Medium",
+   "effort": "Medium"
+  }
+ ],
+ "ai_readiness": {
+  "summary": "Crawlable and readable by AI agents, but the brand has no outside footprint and llms.txt is stale.",
+  "score": 60,
+  "citability_score": null,
+  "agentic_fraction": "Not measured (Lighthouse Agentic Browsing needs PageSpeed Insights, which was rate-limited)",
+  "llms_txt": "Present",
+  "crawlers": {
+   "*": "Allowed (no named AI groups)"
+  }
+ },
+ "assistant_visibility": {
+  "tested_date": "2026-12-27",
+  "recheck_date": "2027-01-26",
+  "method": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "disclaimer": "Point-in-time directional snapshot from a US web index; results vary by engine, session and location.",
+  "queries": [
+   {
+    "query": "\"Voltara Digital\"",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "uk.linkedin.com (unrelated Voltara)",
+     "startup-seeker.com",
+     "hellodarwin.com (Voltera Digital Inc.)"
+    ],
+    "factual_errors": "Search summary stated it found no company called Voltara Digital"
+   },
+   {
+    "query": "site:voltaradigital.com",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [],
+    "factual_errors": "Operator not honoured by the search tool; indexation unconfirmed"
+   },
+   {
+    "query": "AI receptionist for small business UK monthly plan missed call text back",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "fasthosts.co.uk",
+     "techradar.com",
+     "whito.co.uk",
+     "lilachbullock.com",
+     "powerednow.com"
+    ],
+    "factual_errors": "None"
+   },
+   {
+    "query": "lead response time calculator speed to lead revenue lost",
+    "query_type": "Use-Case",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "engagebay.com",
+     "justcall.io",
+     "close.com",
+     "famulor.io",
+     "skipcall.io"
+    ],
+    "factual_errors": "None"
+   }
+  ]
+ },
+ "offsite_entity": {
+  "canonical_name": "Voltara Digital",
+  "alternate_names": [
+   "Voltara"
+  ],
+  "profiles": [],
+  "fact_contradictions": [
+   "llms.txt lists seven project-based services; the homepage sells one £300 a month growth plan plus custom automation",
+   "llms.txt calls the contact offer a \"free marketing audit\"; the contact page offers a free audit video of the enquiry route",
+   "Blog meta description says \"social media marketing\"; the site no longer leads with it"
+  ]
+ },
+ "fix_kit": {
+  "fixes_dir": "fixes/",
+  "unconfirmed_facts": [
+   "TO CONFIRM: live social and directory profile URLs for sameAs (none are published on the site)",
+   "TO CONFIRM: registered company name, number and address, if incorporated",
+   "TO CONFIRM: founder name and role as they should appear publicly on /about and as post author",
+   "TO CONFIRM: FAQ answers on website ownership after cancelling and any call or usage limits"
+  ],
+  "files": [
+   {
+    "filename": "01-organization-schema.jsonld",
+    "type": "jsonld",
+    "title": "Organization JSON-LD",
+    "target": "Homepage <head> and src/lib/seo.ts",
+    "impact": "Medium",
+    "effort": "Low",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "02-service-schema.jsonld",
+    "type": "jsonld",
+    "title": "Service and Offer JSON-LD for the growth plan",
+    "target": "/services <head>",
+    "impact": "Medium",
+    "effort": "Low",
+    "ready_to_paste": true
+   },
+   {
+    "filename": "03-llms.txt",
+    "type": "txt",
+    "title": "Updated llms.txt",
+    "target": "public/llms.txt",
+    "impact": "Medium",
+    "effort": "Low",
+    "ready_to_paste": true
+   },
+   {
+    "filename": "04-titles-and-descriptions.csv",
+    "type": "csv",
+    "title": "Proposed titles and meta descriptions",
+    "target": "<head> of each page in public/v2",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": true
+   },
+   {
+    "filename": "05-copy-and-offsite.md",
+    "type": "md",
+    "title": "FAQ copy and off-site profile checklist",
+    "target": "/services and external profiles",
+    "impact": "High",
+    "effort": "Medium",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "06-html-redirects.md",
+    "type": "md",
+    "title": "Redirect .html duplicates and fix menu links",
+    "target": "next.config.ts and public/v2/voltara.js",
+    "impact": "Medium",
+    "effort": "Low",
+    "ready_to_paste": true
+   }
+  ]
+ },
+ "supplementary": {
+  "backlinks": {
+   "status": "Not measured: no backlink data source configured"
+  },
+  "sxo": {
+   "note": "Homepage matches a commercial \"what is this and what does it cost\" intent well. There is no page matching informational searches about the individual features."
+  },
+  "visual_mobile": {
+   "horizontal_scroll": false,
+   "viewport_meta_after_render": "width=device-width, initial-scale=1",
+   "small_tap_targets": 11,
+   "note": "Mobile render at 412 px fits the screen. 11 links or buttons are under 24 px in one dimension."
+  }
+ },
+ "limitations": [
+  "No Search Console, GA4 or CrUX access: traffic, indexation and real-user speed are unmeasured.",
+  "PageSpeed Insights rejected the keyless request; performance findings come from page weight and an unthrottled lab render.",
+  "WebSearch uses a US index and ignored the site: operator, so UK rankings and index status are unconfirmed.",
+  "TLS certificate details were not read because the audit ran behind a proxy.",
+  "Two sub-resources returned 403 during the render test after the crawl burst; both returned 200 on a slow retry, so they are not reported as defects.",
+  "No backlink data source was available."
+ ],
+ "recheck": {
+  "target_date": "2027-01-26",
+  "checks": [
+   "Re-run the four search queries above plus \"ai receptionist cost uk\" and \"missed call text back uk\"",
+   "Homepage HTML size under 2 MB",
+   "Crawl reaches /blog/* posts",
+   "agentic_check llms-txt passes",
+   "Rich Results Test on /services",
+   "Search Console coverage for all 11 sitemap URLs"
+  ]
+ },
+ "action_plan": {
+  "phases": [
+   {
+    "name": "Phase 1: Critical Fixes",
+    "timeframe": "Week 1",
+    "items": [
+     {
+      "title": "Move the homepage video out of the HTML bundle",
+      "priority": "High",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "Homepage HTML under 2 MB"
+     },
+     {
+      "title": "Link the blog cards to their posts",
+      "priority": "High",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Crawl reaches all three /blog/* URLs"
+     },
+     {
+      "title": "Replace llms.txt",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "agentic_check llms-txt: pass"
+     },
+     {
+      "title": "Redirect .html URLs and fix menu hrefs",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "/services.html returns 308"
+     },
+     {
+      "title": "Add lang=\"en-GB\" to redesigned pages",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "documentElement.lang is en-GB"
+     },
+     {
+      "title": "Apply new titles and descriptions",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Titles 30 to 60 characters, descriptions 160 or fewer"
+     },
+     {
+      "title": "Add analytics to redesigned pages and verify Search Console",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Page views recorded; property verified"
+     }
+    ]
+   },
+   {
+    "name": "Phase 2: High-Impact Improvements",
+    "timeframe": "Weeks 2-3",
+    "items": [
+     {
+      "title": "Create LinkedIn page, Google Business Profile and directory listings; add sameAs",
+      "priority": "High",
+      "effort": "Medium",
+      "surface": "Off-Site Accounts",
+      "verify_check": "Brand search shows the site and owned profiles"
+     },
+     {
+      "title": "Add founder section to /about and real bylines",
+      "priority": "High",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Named person visible on /about"
+     },
+     {
+      "title": "Add Service, AboutPage, ContactPage and Breadcrumb schema",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Rich Results Test passes"
+     },
+     {
+      "title": "Add pricing FAQ to /services",
+      "priority": "High",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Six questions answered on page"
+     }
+    ]
+   },
+   {
+    "name": "Phase 3: Content & Authority",
+    "timeframe": "Month 2",
+    "items": [
+     {
+      "title": "Publish AI receptionist and missed-call text-back pages",
+      "priority": "High",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "Pages indexed"
+     },
+     {
+      "title": "Publish four supporting articles from the keyword table",
+      "priority": "High",
+      "effort": "High",
+      "surface": "Codebase/CMS",
+      "verify_check": "Posts live and linked from /blog"
+     },
+     {
+      "title": "Write two case studies with numbers",
+      "priority": "High",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "Case studies linked from homepage"
+     },
+     {
+      "title": "Split the bundle into cacheable files or rebuild pages in React",
+      "priority": "Medium",
+      "effort": "High",
+      "surface": "Codebase/CMS",
+      "verify_check": "Repeat page views under 100 KB"
+     }
+    ]
+   },
+   {
+    "name": "Phase 4: Monitoring & Iteration",
+    "timeframe": "Ongoing",
+    "items": [
+     {
+      "title": "Re-run /seo audit on 2027-01-26 and compare scores",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Health score above 75"
+     },
+     {
+      "title": "Review Search Console queries monthly and extend the keyword table with measured data",
+      "priority": "Medium",
+      "effort": "Low",
+      "surface": "Off-Site Accounts",
+      "verify_check": "Keyword table uses GSC as data_source"
+     }
+    ]
+   }
+  ]
+ },
+ "artifacts": {
+  "findings_dir": "findings/",
+  "screenshots_dir": "screenshots/",
+  "fixes_dir": "fixes/"
+ }
+}

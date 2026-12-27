@@ -1,0 +1,15 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://voltaradigital.com/#organization",
+  "name": "Voltara Digital",
+  "url": "https://voltaradigital.com/",
+  "logo": "https://voltaradigital.com/voltara-logo-full.png",
+  "email": "info@voltaradigital.com",
+  "description": "Voltara Digital builds small businesses a website and runs the AI system behind it: an AI receptionist, instant lead follow-up, missed-call text-back, review requests and one inbox.",
+  "areaServed": {
+    "@type": "Country",
+    "name": "United Kingdom"
+  },
+  "sameAs": []
+}
