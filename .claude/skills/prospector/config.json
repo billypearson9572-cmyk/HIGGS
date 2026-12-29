@@ -167,11 +167,6 @@
       "value": 1
     },
     {
-      "trade": "butcher",
-      "query": "butchers",
-      "value": 1
-    },
-    {
       "trade": "landscaper",
       "query": "landscape gardeners",
       "value": 3
@@ -187,36 +182,6 @@
       "value": 3
     },
     {
-      "trade": "florist",
-      "query": "florists",
-      "value": 1
-    },
-    {
-      "trade": "dog groomer",
-      "query": "dog groomers",
-      "value": 1
-    },
-    {
-      "trade": "hair salon",
-      "query": "hair salons",
-      "value": 1
-    },
-    {
-      "trade": "barber",
-      "query": "barbers",
-      "value": 1
-    },
-    {
-      "trade": "beauty salon",
-      "query": "beauty salons",
-      "value": 1
-    },
-    {
-      "trade": "cafe",
-      "query": "cafes",
-      "value": 1
-    },
-    {
       "trade": "cleaner",
       "query": "cleaning services",
       "value": 2
@@ -230,11 +195,6 @@
       "trade": "removals",
       "query": "removal companies",
       "value": 2
-    },
-    {
-      "trade": "driving instructor",
-      "query": "driving instructors",
-      "value": 1
     },
     {
       "trade": "pest control",

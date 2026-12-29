@@ -8,7 +8,7 @@ description: Voltara Digital's client-getting system. Finds UK trades with a wor
 Worn-out trade websites in, growth-plan clients out.
 
 ```
-find (free, no AI)         batch.mjs     Google Maps + Thomson Local, 36 trades x ~190 UK towns
+find (free, no AI)         batch.mjs     Google Maps + Thomson Local, 28 trades x ~190 UK towns
   -> email (Instantly)     300 a day, templates Billy approved once
      -> they reply "yes"   the only point where AI is spent
         -> brand.mjs       their logo, colours, lettering, photos and words, off their current site
@@ -52,7 +52,7 @@ One-time setup of the previews repository and Vercel is in `references/hosting.m
 ## Job 1: the daily batch (no AI needed to find leads)
 
 ```
-node scripts/batch.mjs --target 300        # writes runs/<date>/leads.json, leads.csv, instantly.json, sms.csv, later.json
+node scripts/batch.mjs --target 300 --searches 30 --lookups 150   # writes runs/<date>/leads.json, leads.csv, instantly.json, sms.csv, later.json
 ```
 
 Then load `runs/<date>/instantly.json` into the campaign named in
@@ -83,6 +83,13 @@ rating). Google showed its "unusual traffic" page on the eighth search; the
 script stopped using it and carried on with Thomson Local. So from one cloud
 address, expect about eight Google searches a run before it objects, and
 roughly nine no-website leads for every worn-site lead.
+
+A third run (29 December 2026, thirty searches, 13.8 minutes, then 150 email
+lookups): 1,801 businesses found and Google did not object once. 21 worn-site
+email leads, 192 no-website leads, 9 of those with an email found elsewhere,
+144 mobile numbers. So one run of thirty searches clears 100 qualified leads a
+day, about one in eight of them reachable by email and the rest by text or a
+call. The daily job runs `--searches 30 --lookups 150`.
 
 ## Job 2: replies (the only job that spends AI)
 

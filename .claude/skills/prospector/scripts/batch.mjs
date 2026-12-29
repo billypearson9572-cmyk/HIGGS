@@ -5,7 +5,7 @@
 //                          [--trade roofer] [--town Leeds] [--dry]
 //
 // What it does, in order:
-//   1. Takes the next trade and town from a rotation (36 trades x ~190 UK towns), remembered between runs.
+//   1. Takes the next trade and town from a rotation (28 trades x ~190 UK towns), remembered between runs.
 //   2. Searches Google Maps and Thomson Local for that trade in that town.
 //   3. Drops anyone already seen (by website, phone or email) or on the do-not-contact list.
 //   4. Fetches each business's own website with plain HTTP (no browser): finds an email address the
@@ -31,8 +31,8 @@ import { promisify } from 'node:util';
 import { WORK, SKILL_DIR, UA, log, parseArgs, readJson, writeJson, exists, slugify, sleep } from './lib/common.mjs';
 import { searchThomson, BlockedError } from './lib/listings.mjs';
 import { openSession, searchGmaps, closeSession } from './lib/gmaps.mjs';
-import { findEmails } from './lib/emails.mjs';
-import { classifyUrl, extractEmails, cleanEmails, pickContactEmail, siteDomain, findCopyrightYear } from './lib/audit-rules.mjs';
+import { findEmails, distinctive } from './lib/emails.mjs';
+import { classifyUrl, extractEmails, cleanEmails, pickContactEmail, siteDomain, findCopyrightYear, FREE_MAIL } from './lib/audit-rules.mjs';
 
 const pexec = promisify(execFile);
 const args = parseArgs();
@@ -143,7 +143,9 @@ async function readSite(c) {
       } catch {}
     }
   }
-  const email = pickContactEmail(emails, host);
+  // An address at a hosting or site-builder domain is a placeholder, not somebody's inbox.
+  const picked = pickContactEmail(emails, host);
+  const email = picked && /\.(vercel\.app|netlify\.app|wixsite\.com|github\.io|pages\.dev|web\.app|ueniweb\.com)$/i.test(picked.split('@')[1] || '') ? null : picked;
   const w = cls.kind === 'free-builder' ? { worn: 70, reasons: [`free ${cls.label || 'site-builder'} address, not their own domain`] } : wornFrom(home.html, home.final || cls.url, home.headers);
   const title = (home.html.match(/<title[^>]*>([^<]{2,140})/i) || [])[1]?.trim() || null;
   return { host, email, emails, ...w, pages, title, final: home.final, ltd: LTD.test(c.name || '') || /\b(registered in england|company (no|number|reg)|companies house)\b/i.test(textOf(home.html)) };
@@ -216,7 +218,17 @@ try {
         }
         const s = await readSite(c); stats.checked += 1;
         if (s.skip) { if (s.skip === 'unreachable') stats.unreachable += 1; later.push({ name: c.name, phone: c.phone?.e164 || null, town, trade: trade.trade, website: c.website, why: s.skip }); await remember(keysOf(c, host, null), s.skip); continue; }
-        if (!s.email) { stats.noEmail += 1; later.push({ name: c.name, phone: c.phone?.e164 || null, town, trade: trade.trade, website: c.website, worn: s.worn, why: 'no email on the site' }); await remember(keysOf(c, host, null), 'no-email'); continue; }
+        if (!s.email) {
+          stats.noEmail += 1;
+          // A worn site with no email printed on it is still a lead: it has a phone number, and an
+          // email may turn up elsewhere (the lookup below treats it like a no-website business).
+          if (s.worn >= MIN_WORN && c.phone?.e164) {
+            const l = { type: 'worn-site', slug: uniqueSlug(c, town, host), name: c.name, email: null, website: s.final || c.website, phone: c.phone.display, town, trade: trade.trade, worn: s.worn, reasons: s.reasons, ltd: s.ltd, rating: c.rating ?? null, reviews: c.reviews ?? null, maps_url: c.maps_url || null, source: c.source, found: day };
+            l.opening = openingFor(l); phoneLeads.push(l);
+            await remember([...keysOf(c, host, null), `s:${l.slug}`], 'worn-phone-lead');
+          } else { later.push({ name: c.name, phone: c.phone?.e164 || null, town, trade: trade.trade, website: c.website, worn: s.worn, why: 'no email on the site' }); await remember(keysOf(c, host, null), 'no-email'); }
+          continue;
+        }
         if (blocked(s.email, host)) { await remember(keysOf(c, host, s.email), 'do-not-contact'); continue; }
         if (s.worn < MIN_WORN) { stats.fine += 1; await remember(keysOf(c, host, s.email), 'site-fine'); continue; }
         if (seen.has(`e:${s.email}`)) continue;
@@ -239,9 +251,22 @@ stats.minutes = Math.round((Date.now() - started) / 6000) / 10;
 if (phoneLeads.length && !args['no-email-lookup']) {
   const e = await findEmails(phoneLeads, { cap: Number(args.lookups || 80) });
   stats.email_lookups = e.looked; stats.no_website_with_email = e.found; if (e.stopped) stats.lookups_stopped = e.stopped;
+  // An email on the business's own domain can mean a website that Google's listing does not link to.
+  // If one answers there, the business is not "no website": it is a worn-site lead, or no lead at all.
+  for (const l of phoneLeads) {
+    if (l.type !== 'no-website' || !l.email) continue;
+    const dom = l.email.split('@')[1].toLowerCase();
+    if (FREE_MAIL.test(dom) || !distinctive(l.name).some((t) => t.length > 3 && dom.replace(/[^a-z0-9]/g, '').includes(t))) continue;
+    const s = await readSite({ website: `https://${dom}/`, name: l.name });
+    if (s.skip) continue; // nothing answers there
+    if (s.worn >= MIN_WORN) { Object.assign(l, { type: 'worn-site', website: s.final || `https://${dom}/`, worn: s.worn, reasons: s.reasons, ltd: l.ltd || s.ltd }); l.opening = openingFor(l); }
+    else { l.drop = true; later.push({ name: l.name, phone: l.phone, town: l.town, trade: l.trade, website: `https://${dom}/`, worn: s.worn, why: 'has a website that the Google listing does not link to' }); }
+  }
+  stats.had_a_site_after_all = phoneLeads.filter((l) => l.drop).length;
+  for (let i = phoneLeads.length - 1; i >= 0; i -= 1) if (phoneLeads[i].drop) phoneLeads.splice(i, 1);
   if (!args.dry) for (const l of phoneLeads) if (l.email) await remember([`e:${l.email}`], 'no-website-lead');
 }
-stats.leads = leads.length; stats.ltd = leads.filter((l) => l.ltd).length; stats.no_website = phoneLeads.length;
+stats.leads = leads.length; stats.ltd = leads.filter((l) => l.ltd).length; stats.no_website = phoneLeads.filter((l) => l.type === 'no-website').length; stats.worn_no_email = phoneLeads.filter((l) => l.type === 'worn-site').length;
 const prior = (await exists(path.join(runDir, 'leads.json'))) ? (await readJson(path.join(runDir, 'leads.json'))).leads || [] : [];
 const fresh = [...leads, ...phoneLeads];
 const all = [...prior, ...fresh];

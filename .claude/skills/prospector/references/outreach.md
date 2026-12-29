@@ -157,7 +157,7 @@ session each time.
 **Daily batch**, weekdays 07:40 UK time:
 
 > Run the prospector's daily batch: set up the session as SKILL.md says, run
-> `node scripts/batch.mjs --target 300`, add `runs/<date>/instantly.json` to
+> `node scripts/batch.mjs --target 300 --searches 30 --lookups 150`, add `runs/<date>/instantly.json` to
 > the Instantly campaign in config.json skipping anyone already in the
 > workspace and never more than the plan has room for, add the new rows to the
 > lead spreadsheet, commit and push the previews repository's state folder,
