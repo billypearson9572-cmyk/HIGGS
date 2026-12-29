@@ -77,7 +77,7 @@ Reply "yes" and you'll have the link within the hour. Nothing to pay to look at 
   one says yes, `place.mjs` captures the listing (photos, reviews, hours,
   rating) and the site is built from that.
 
-## Template 2: follow-up (day 3, same thread)
+## Template 2: follow-up (day 6, same thread)
 
 ```
 Hi,
@@ -89,7 +89,7 @@ Just reply "yes".
 Billy
 ```
 
-## Template 3: last one (day 7, same thread)
+## Template 3: last one (day 10, same thread)
 
 ```
 Hi,
@@ -116,6 +116,10 @@ Billy Pearson
 Voltara Digital
 ```
 
+For a business with no website the third sentence reads "Everything on it came
+from your Google listing" in place of "from your current site". Nothing else
+changes.
+
 ## Reading replies
 
 | They say | Meaning | Action |
@@ -130,32 +134,44 @@ When in doubt it is "unsure". A wrong automatic reply costs more than a slow one
 
 ## The Instantly campaign
 
-One campaign, named as in `config.json`. Text only, no tracking pixels or
-link tracking in the opener (there is no link in it, which also helps it
-land). Three steps: Template 1, then 2 after 3 days, then 3 after 4 more.
-Stop on reply. Monday to Friday, 09:00 to 17:00 UK time. Daily limit 300.
-All ten sending accounts. Model the settings on the existing draft campaign
-"Voltara — Garages free website".
+One campaign, named as in `config.json`, which also holds its id. Created 25
+December 2026. Text only, no open or link tracking (there is no link in the
+opener, which also helps it land). Three steps: Template 1, then 2 after 6
+days, then 3 after 4 more. Stop on reply. Monday to Friday, 09:00 to 17:00 UK
+time. At most 50 a day to begin with. Nine of the ten sending accounts: the
+tenth showed a warm-up error and is left out until that clears.
 
-The campaign is created paused. Billy turns it on.
+Only Billy can turn the campaign on: Instantly asks him to confirm it on its
+own page. Leads can only be added while it is a draft or paused.
 
-## The two scheduled jobs (created only when Billy says so)
+The workspace's plan holds 1,000 contacts in total. Before adding leads, read
+`remaining_in_plan` from the last add (65 on 25 December 2026) and add no more
+than that.
 
-**Daily batch**, weekdays 07:40 UK time, fresh session:
+## The two scheduled jobs (created 29 December 2026)
+
+Both fire into the long-running session that built the system, because the
+skill is not on `main` yet. Once it is, they can be recreated to start a fresh
+session each time.
+
+**Daily batch**, weekdays 07:40 UK time:
 
 > Run the prospector's daily batch: set up the session as SKILL.md says, run
 > `node scripts/batch.mjs --target 300`, add `runs/<date>/instantly.json` to
-> the Instantly campaign named in config.json skipping duplicates, commit and
-> push the previews repository's state folder, and report the counts. Send
-> nothing yourself and do not change the campaign's settings.
+> the Instantly campaign in config.json skipping anyone already in the
+> workspace and never more than the plan has room for, add the new rows to the
+> lead spreadsheet, commit and push the previews repository's state folder,
+> and report the counts. Send nothing yourself and do not change the
+> campaign's settings.
 
-**Reply handler**, hourly from 09:00 to 18:00 UK time on weekdays, fresh session:
+**Reply handler**, hourly from 09:00 to 18:00 UK time on weekdays:
 
 > Check the prospector's replies: follow "Job 2" in SKILL.md and "Reading
-> replies" in references/outreach.md. Build and send for each clear yes using
-> Template 4 exactly. Handle each no. Leave anything unsure as a draft for
-> Billy and list those at the end. If the wording in outreach.md is not marked
-> approved, send nothing and say so.
+> replies" in references/outreach.md. For each clear yes, build and publish
+> the site. Send Template 4 only if the wording in outreach.md is marked
+> approved and `voltaradigital.com/<slug>` answers 200; otherwise send nothing
+> and tell Billy what is waiting. Handle each no. Leave anything unsure as a
+> draft for Billy and list those at the end.
 
 ## What it costs to run
 

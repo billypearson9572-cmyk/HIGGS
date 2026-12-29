@@ -62,9 +62,10 @@
     "perDay": 300,
     "minWorn": 35,
     "campaignName": "Voltara: your new website (trades, UK)",
+    "campaignId": "5ade9514-2d6f-4610-8860-242c57cc402d",
     "followUpDays": [
-      3,
-      7
+      6,
+      10
     ],
     "sendWindow": "Mon-Fri 09:00-17:00 Europe/London",
     "ltdOnly": false
