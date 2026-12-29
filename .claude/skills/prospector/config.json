@@ -27,7 +27,7 @@
   "hosting": {
     "publicOrigin": "https://voltaradigital.com",
     "previewsRepo": "voltara-previews",
-    "previewsOrigin": "https://voltara-previews.vercel.app",
+    "previewsOrigin": "https://voltara-previews-alpha.vercel.app",
     "reservedSlugs": [
       "about",
       "api",

@@ -20,18 +20,17 @@ voltaradigital.com/<slug>
 Publishing is a commit to the private repository. Vercel deploys each push in
 about a minute. No tokens are stored anywhere.
 
-## One-time setup (needs Billy)
+## Setup (done 29 December 2026)
 
-1. Create a private GitHub repository called `voltara-previews`.
-2. In Vercel: Add New, Project, import `voltara-previews`. No framework, no
-   build command. It gets the address `voltara-previews.vercel.app`. If Vercel
-   gives it a different address, set `PREVIEWS_ORIGIN` on the main `voltara`
-   project to that address.
-3. Merge the branch with the `next.config.ts` rewrite into `main`. Until the
-   previews project exists the rewrite only produces Vercel's own not-found
-   page for unknown paths, so merge after step 2.
-4. Give the cloud environment that runs the scheduled jobs access to both
-   repositories.
+- Private GitHub repository `voltara-previews`, production branch `main`.
+- Vercel project `voltara-previews`, linked to that repository. Its public
+  address is `voltara-previews-alpha.vercel.app` (Vercel had already given the
+  plain name to somebody else). That address is the default `PREVIEWS_ORIGIN`
+  in `next.config.ts` and `hosting.previewsOrigin` in `config.json`.
+- Still to do: the `next.config.ts` rewrite has to be on `main` before
+  `voltaradigital.com/<slug>` works. Until then a preview only opens at the
+  `vercel.app` address, which is never sent to a business.
+- A cloud session that runs the scheduled jobs needs both repositories.
 
 Check: publish one site, wait a minute, open `voltaradigital.com/<slug>`.
 

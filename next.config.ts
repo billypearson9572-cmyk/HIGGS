@@ -62,7 +62,7 @@ const redesignPages = [
  * previews project's 404 page, which is styled to match this site's.
  */
 const previewsOrigin =
-  process.env.PREVIEWS_ORIGIN ?? "https://voltara-previews.vercel.app";
+  process.env.PREVIEWS_ORIGIN ?? "https://voltara-previews-alpha.vercel.app";
 
 const previewFallback = [
   { source: "/:path*", destination: `${previewsOrigin}/:path*` },
