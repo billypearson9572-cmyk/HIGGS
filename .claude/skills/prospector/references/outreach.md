@@ -142,7 +142,13 @@ time. At most 50 a day to begin with. Nine of the ten sending accounts: the
 tenth showed a warm-up error and is left out until that clears.
 
 Only Billy can turn the campaign on: Instantly asks him to confirm it on its
-own page. Leads can only be added while it is a draft or paused.
+own page. He launched it on 29 December 2026.
+
+Leads can only be added to the campaign while it is a draft or paused. While
+it is running, the daily job puts the checked email leads in the Instantly
+lead list "Prospector: checked, waiting to go into the campaign", and Billy
+moves them into the campaign himself (select all in the list, move to
+campaign). Nothing in that list is emailed until he does.
 
 The workspace's plan holds 1,000 contacts in total. Before adding leads, read
 `remaining_in_plan` from the last add (65 on 25 December 2026) and add no more
@@ -157,9 +163,10 @@ session each time.
 **Daily batch**, weekdays 07:40 UK time:
 
 > Run the prospector's daily batch: set up the session as SKILL.md says, run
-> `node scripts/batch.mjs --target 300 --searches 30 --lookups 150`, add `runs/<date>/instantly.json` to
-> the Instantly campaign in config.json skipping anyone already in the
-> workspace and never more than the plan has room for, add the new rows to the
+> `node scripts/batch.mjs --target 300 --searches 30 --lookups 150`, read through the email leads and
+> drop any that are not a real prospect, add the rest to the Instantly
+> waiting list (the campaign itself while it is a draft) skipping anyone
+> already in the workspace and never more than the plan has room for, add the new rows to the
 > lead spreadsheet, commit and push the previews repository's state folder,
 > and report the counts. Send nothing yourself and do not change the
 > campaign's settings.

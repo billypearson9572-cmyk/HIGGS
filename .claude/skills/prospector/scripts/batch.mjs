@@ -28,7 +28,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { WORK, SKILL_DIR, UA, log, parseArgs, readJson, writeJson, exists, slugify, sleep } from './lib/common.mjs';
+import { WORK, SKILL_DIR, UA, log, parseArgs, readJson, writeJson, exists, slugify, sleep, curl } from './lib/common.mjs';
 import { searchThomson, BlockedError } from './lib/listings.mjs';
 import { openSession, searchGmaps, closeSession } from './lib/gmaps.mjs';
 import { findEmails, distinctive } from './lib/emails.mjs';
@@ -265,6 +265,21 @@ if (phoneLeads.length && !args['no-email-lookup']) {
   stats.had_a_site_after_all = phoneLeads.filter((l) => l.drop).length;
   for (let i = phoneLeads.length - 1; i >= 0; i -= 1) if (phoneLeads[i].drop) phoneLeads.splice(i, 1);
   if (!args.dry) for (const l of phoneLeads) if (l.email) await remember([`e:${l.email}`], 'no-website-lead');
+}
+// An address whose domain has no mail server bounces, and bounces hurt the sending inboxes. A free
+// DNS lookup settles it; if the lookup itself fails, the address is kept.
+const mailCache = new Map();
+async function takesMail(dom) {
+  if (mailCache.has(dom)) return mailCache.get(dom);
+  const r = await curl(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(dom)}&type=MX`, { headers: { accept: 'application/dns-json' }, timeout: 15 });
+  let ok = true;
+  try { const j = JSON.parse(r.body); if (r.status === 200) ok = j.Status === 0 && (j.Answer || []).some((x) => x.type === 15); } catch { ok = true; }
+  mailCache.set(dom, ok); return ok;
+}
+stats.dead_mail_domains = 0;
+for (const l of [...leads, ...phoneLeads]) {
+  if (!l.email || await takesMail(l.email.split('@')[1].toLowerCase())) continue;
+  l.email = null; stats.dead_mail_domains += 1;
 }
 stats.leads = leads.length; stats.ltd = leads.filter((l) => l.ltd).length; stats.no_website = phoneLeads.filter((l) => l.type === 'no-website').length; stats.worn_no_email = phoneLeads.filter((l) => l.type === 'worn-site').length;
 const prior = (await exists(path.join(runDir, 'leads.json'))) ? (await readJson(path.join(runDir, 'leads.json'))).leads || [] : [];
