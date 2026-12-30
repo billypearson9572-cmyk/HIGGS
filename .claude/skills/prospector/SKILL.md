@@ -91,8 +91,8 @@ email leads, 192 no-website leads, 9 of those with an email found elsewhere,
 day, about one in eight of them reachable by email and the rest by text or a
 call. The daily job runs `--searches 30 --lookups 150`.
 
-The first real sends (29 December 2026): 32 openers, 2 bounced. Both bounces
-were mailboxes that no longer exist on domains that still take mail, so the
+The first real sends (29 December 2026): 32 openers, 2 bounced. Both bounced
+addresses were on domains that still take mail, so the
 batch's free mail-server check (it drops an address whose domain has no mail
 server) would not have caught them. Expect a few bounces in a hundred.
 
