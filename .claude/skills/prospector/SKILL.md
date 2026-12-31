@@ -91,6 +91,14 @@ email leads, 192 no-website leads, 9 of those with an email found elsewhere,
 day, about one in eight of them reachable by email and the rest by text or a
 call. The daily job runs `--searches 30 --lookups 150`.
 
+Do not push past that. On 30 December 2026 a second run of ninety searches
+followed the morning's thirty (120 in the day, 3,500 businesses, 44 more
+worn-site email leads). Google did not object that day, but it showed its
+"unusual traffic" page on the first search the next morning, and Thomson Local
+refused after six. The batch now ends the run when every source has stopped,
+so the towns and trades it did not search are not used up; run it again once
+Google's six-hour rest is over.
+
 The first real sends (29 December 2026): 32 openers, 2 bounced. Both bounced
 addresses were on domains that still take mail, so the
 batch's free mail-server check (it drops an address whose domain has no mail

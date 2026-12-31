@@ -168,6 +168,8 @@ let session = null; let mapsOff = !SOURCES.includes('gmaps');
 const started = Date.now();
 try {
   while (leads.length < TARGET && stats.searches < MAX_SEARCHES) {
+    // Nothing left to search with: stop here rather than use up towns and trades that were never searched.
+    if (mapsOff && !SOURCES.includes('thomson')) { stats.stopped_early = 'every source stopped; the remaining searches were not used up'; log('batch: every source has stopped, ending the run'); break; }
     const { trade, town } = args.trade || args.town ? { trade: trades.find((t) => t.trade === args.trade) || trades[0], town: args.town || towns[0] } : pairAt(rot.i);
     rot.i += 1; stats.searches += 1;
     let found = [];
