@@ -9,7 +9,9 @@
 // left alone.
 import { launchBrowser, newContext, sleep, log } from './common.mjs';
 
-const COMMON = /^(ltd|limited|llp|the|and|sons?|services?|solutions?|specialists?|contractors?|company|group|uk|roofing|roofers?|builders?|building|construction|plumbing|plumbers?|heating|electrical|electricians?|garage|motors?|fencing|driveways?|paving|landscapes?|landscaping|gardening|joinery|plastering|decorators?|painting|cleaning|removals?|locksmiths?|scaffolding|windows?|kitchens?|bathrooms?|flooring|tiling|drainage|groundworks?|surfacing|home|property|maintenance)$/;
+const COMMON = /^(ltd|limited|llp|the|and|sons?|services?|solutions?|specialists?|contractors?|company|group|uk|roofing|roofers?|builders?|building|construction|plumbing|plumbers?|heating|electrical|electricians?|garage|motors?|fencing|driveways?|paving|landscapes?|landscaping|gardening|joinery|plastering|decorators?|painting|cleaning|removals?|locksmiths?|scaffolding|windows?|kitchens?|bathrooms?|flooring|tiling|drainage|groundworks?|surfacing|home|property|maintenance|ovens?|carpets?|upholstery|valeting|tyres?|skips?|pest|control|trees?|gardens?|clearance|chimney|sweeps?|security|alarms?|laundry|launderette)$/;
+// A page on another country's kind of address (a US city's .gov, say) is about a namesake, not this UK business.
+const ABROAD = /\.(gov|edu|mil|us|ca|au|nz|in|za|ie)$/i;
 const JUNK = /(@(example|sentry|wixpress|godaddy|email|domain|yourdomain)\.|\.(png|jpe?g|webp|gif|svg)$|^(noreply|no-reply|donotreply)@)/i;
 const MAIL = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
 
@@ -24,6 +26,7 @@ export function pickEmail(results, { name, phone, town }) {
   // A name made only of the trade and the town ("Stockport Scaffolding") proves nothing by itself: such a business needs its phone number beside the address.
   const toks = distinctive(name).filter((t) => !place.includes(t));
   for (const pass of ['phone', 'address']) for (const r of results) {
+    if (pass === 'address' && ABROAD.test((String(r.url).match(/\/\/([^/:]+)/) || [])[1] || '')) continue;
     const text = String(r.text || '').toLowerCase(); const flat = text.replace(/\D/g, '');
     for (const raw of new Set(text.match(MAIL) || [])) {
       const email = raw.replace(/\.+$/, ''); if (JUNK.test(email)) continue;

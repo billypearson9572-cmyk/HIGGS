@@ -123,7 +123,7 @@ function openingFor(l0) {
   if (l.type === 'no-website') return stars ? `${l.name} has ${stars}, and no website on the Google listing for people to click through to.` : `I looked up ${l.name} on Google and there's no website on the listing for people to click through to.`;
   const said = []; for (const r of l.reasons) { for (const [re, say] of SAID) { const m = r.match(re); if (m) { const t = say(m); if (!said.includes(t)) said.push(t); break; } } }
   const fault = said.slice(0, 2).join(' and ') || 'is overdue a refresh';
-  return stars ? `${l.name} has ${stars}, but the website ${fault}.` : `I had a look at the ${l.name} website. It ${fault}.`;
+  return stars ? `${l.name} has ${stars}, but the website ${fault}.` : `I had a look at the ${l.name.replace(/^the\s+/i, '')} website. It ${fault}.`;
 }
 async function readSite(c) {
   const cls = classifyUrl(c.website);
